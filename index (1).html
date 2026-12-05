@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2A6F97">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BSR ขายหน้าร้าน">
+<title>Baby Swimming Rayong — ระบบขายหน้าร้าน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>var XLSX_PLAIN = window.XLSX;</script>
+<!-- styled build (same SheetJS API + cell styling); if it fails to load, exports still work without colours -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script>var XLSXS = window.XLSX || XLSX_PLAIN; window.XLSX = XLSX_PLAIN || XLSXS;</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --ink:#173B55; --ink-2:#5B7389; --ink-3:#8DA0B1;
+  --bg:#F2F6F9; --card:#FFFFFF; --line:#DCE6EE; --line-2:#EAF0F5;
+  --pool:#2A6F97; --pool-d:#1F5A7C; --whale:#87C1DF; --whale-d:#6DB2D8; --whale-t:#E8F4FA;
+  --sun:#EFB764; --sun-d:#E3A24C; --sun-t:#FDF3E2;
+  --ok:#2E8A5E; --ok-t:#E3F3EA; --bad:#C8483F; --bad-t:#FBE9E7; --warn:#B7791F; --warn-t:#FFF4E0;
+  --paper:#FFFDF7; --paper-line:#E7DDC6;
+  --display:'Sarabun',Tahoma,'Leelawadee UI',sans-serif;
+  --body:'Sarabun',Tahoma,'Leelawadee UI',sans-serif;
+  --r-in:8px; --r-card:14px; --r-tile:10px;
+  --shadow:0 1px 2px rgba(23,59,85,.06),0 6px 20px rgba(23,59,85,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pool)}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0}
+.kpi .v,.tile .tp,.calc-out,.done-hero .bn,.done-hero .tt,.sum.total .big,.m-cartbar b,.brand b,.mobile-top b{font-weight:600!important}
+.num{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2.5px solid var(--whale);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Shell ---------- */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+.side{background:var(--whale);color:var(--ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;padding:18px 14px}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 18px}
+.brand img{width:52px;height:auto;background:#fff;border-radius:12px;padding:5px 6px}
+.brand b{display:block;font-family:var(--display);font-weight:500;font-size:15.5px;line-height:1.25}
+.brand small{color:#2F5773;font-size:12px}
+.nav{display:flex;flex-direction:column;gap:3px}
+.nav button{display:flex;align-items:center;gap:11px;border:0;background:transparent;color:var(--ink);padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;font-size:14.5px;font-weight:500}
+.nav button svg{width:19px;height:19px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{background:rgba(255,255,255,.35)}
+.nav button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,59,85,.15)}
+.nav .badge{margin-left:auto;background:var(--sun);color:var(--ink);font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:10px 4px 0}
+.pill-btn{display:flex;align-items:center;gap:8px;width:100%;border:1px solid rgba(23,59,85,.18);background:rgba(255,255,255,.3);color:var(--ink);border-radius:10px;padding:8px 10px;font-size:12.5px;cursor:pointer;text-align:left}
+.pill-btn:hover{background:rgba(255,255,255,.55)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;background:#7F95A6}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--bad)}.dot.sync{background:var(--sun);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.35}}
+.main{padding:22px 26px 60px;min-width:0}
+.view{display:none}.view.on{display:block}
+.page-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.page-h h1{font-size:24px}
+.page-h p{margin:2px 0 0;color:var(--ink-2);font-size:13px}
+
+/* ---------- Primitives ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);padding:18px 20px;box-shadow:var(--shadow)}
+.card+.card{margin-top:14px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-h h2{font-size:16px}
+.card-h .hint{color:var(--ink-2);font-size:12.5px}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 5px}
+label.f.req::after{content:' *';color:var(--bad)}
+.need{animation:needFlash 1.1s ease-out}
+.need:not(.seg){border-color:var(--bad)!important}
+.seg.need{box-shadow:0 0 0 2px var(--bad)}
+@keyframes needFlash{0%,40%{background:var(--bad-t)}100%{background:none}}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],input[type=url],select,textarea{
+  width:100%;height:40px;padding:0 11px;border:1.5px solid var(--line);border-radius:var(--r-in);background:#fff;transition:border-color .12s}
+textarea{height:auto;padding:9px 11px;resize:vertical;min-height:62px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pool)}
+input[readonly]{background:var(--line-2);color:var(--ink-2)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.grid>*{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:10px;border:1.5px solid transparent;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--whale);color:var(--ink)}.btn-primary:hover:not(:disabled){background:var(--whale-d)}
+.btn-sun{background:var(--sun);color:var(--ink)}.btn-sun:hover:not(:disabled){background:var(--sun-d);color:#fff}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}.btn-ghost:hover:not(:disabled){border-color:var(--pool);color:var(--pool)}
+.btn-danger{background:#fff;border-color:#EBC2BE;color:var(--bad)}.btn-danger:hover:not(:disabled){background:var(--bad);color:#fff}
+.btn-sm{height:32px;padding:0 11px;font-size:13px;border-radius:8px}
+.btn-lg{height:52px;font-size:16px;border-radius:12px}
+.btn-block{width:100%}
+.icon-btn{border:0;background:transparent;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--ink-2);font-size:15px;display:inline-flex;align-items:center;justify-content:center}
+.icon-btn:hover{background:var(--line-2);color:var(--ink)}
+.seg{display:inline-flex;background:var(--line-2);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(23,59,85,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer}
+.chip:hover{border-color:var(--pool);color:var(--pool)}
+.chip.on{background:var(--whale);border-color:var(--whale-d);color:var(--ink)}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;background:var(--whale-t);color:var(--pool-d);white-space:nowrap}
+.tag.ok{background:var(--ok-t);color:var(--ok)}.tag.warn{background:var(--warn-t);color:var(--warn)}.tag.bad{background:var(--bad-t);color:var(--bad)}.tag.sun{background:var(--sun-t);color:#8A5F17}
+.muted{color:var(--ink-2)}.small{font-size:12.5px}
+.empty{text-align:center;color:var(--ink-2);padding:28px 10px;font-size:13.5px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.spacer{flex:1}
+
+/* ---------- POS ---------- */
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.code-in{display:flex}
+.code-in span{display:flex;align-items:center;padding:0 11px;background:var(--whale);color:var(--ink);border-radius:var(--r-in) 0 0 var(--r-in);font-weight:600;font-size:14px;white-space:nowrap}
+.code-in input{border-radius:0 var(--r-in) var(--r-in) 0;border-left:0}
+.lookup{margin-top:10px;font-size:13px;padding:9px 12px;border-radius:10px;display:none}
+.lookup.show{display:block}
+.lookup.known{background:var(--whale-t);color:var(--pool-d)}
+.lookup.new{background:var(--sun-t);color:#7A5415}
+.tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:-4px 0 14px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:10px 14px;font-weight:600;font-size:14px;color:var(--ink-2);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1.5px;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--sun)}
+.grp{margin-bottom:14px}
+.grp:last-child{margin-bottom:0}
+.grp h3{font-family:var(--body);font-size:12.5px;font-weight:600;color:var(--ink-2);margin:0 0 7px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.tile{position:relative;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:var(--r-tile);padding:10px 12px 9px;cursor:pointer;display:flex;flex-direction:column;gap:2px;transition:border-color .12s,background .12s}
+.tile:hover{border-color:var(--whale);background:#FAFDFF}
+.tile:active{transform:translateY(1px)}
+.tile .tl{font-size:13.5px;font-weight:600;line-height:1.3}
+.tile .tp{font-family:var(--display);font-size:16px;color:var(--pool-d)}
+.tile .tp small{font-family:var(--body);font-size:11.5px;color:var(--ink-3);font-weight:500}
+.tile .cnt{position:absolute;top:-7px;right:-7px;background:var(--sun);color:var(--ink);font-weight:700;font-size:11.5px;min-width:22px;height:22px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 6px;border:2px solid #fff}
+.tile.flash{animation:flash .45s}
+@keyframes flash{0%{background:var(--sun-t);border-color:var(--sun)}100%{background:#fff}}
+.calc-out{font-family:var(--display);font-size:20px;color:var(--pool-d)}
+.sub-sec{border-top:1.5px dashed var(--line);margin-top:16px;padding-top:14px}
+
+/* Receipt panel */
+.rcpt-wrap{position:sticky;top:16px}
+.rcpt{background:var(--paper);border:1px solid var(--paper-line);border-bottom:0;border-radius:var(--r-card) var(--r-card) 0 0;padding:18px 18px 8px;box-shadow:var(--shadow)}
+.rcpt-edge{height:12px;background:linear-gradient(135deg,var(--paper) 6px,transparent 0) 0 0,linear-gradient(-135deg,var(--paper) 6px,transparent 0) 0 0;background-size:12px 12px;background-repeat:repeat-x;filter:drop-shadow(0 2px 1px rgba(23,59,85,.06))}
+.rcpt-top{text-align:center;padding-bottom:10px;border-bottom:1.5px dashed var(--paper-line)}
+.rcpt-top h2{font-size:17px}
+.rcpt-top .meta{font-size:12px;color:var(--ink-2);margin-top:2px}
+.cart{padding:6px 0;max-height:36vh;overflow:auto}
+.cart-empty{text-align:center;color:var(--ink-3);font-size:13px;padding:22px 0}
+.line{padding:9px 0;border-bottom:1px dashed var(--paper-line)}
+.line:last-child{border-bottom:0}
+.line-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.line-top b{font-weight:600;font-size:13.5px;line-height:1.35}
+.line-top .amt{font-weight:700;white-space:nowrap}
+.line-bot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px}
+.line-bot small{color:var(--ink-2);font-size:12px}
+.qty{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.qty button{border:0;background:transparent;width:28px;height:26px;cursor:pointer;font-size:15px;color:var(--ink-2)}
+.qty button:hover{background:var(--line-2);color:var(--ink)}
+.qty input{width:38px;height:26px;border:0;text-align:center;padding:0;border-radius:0;font-weight:600}
+.rcpt-sec{border-top:1.5px dashed var(--paper-line);padding:11px 0}
+.sum{display:flex;justify-content:space-between;font-size:13.5px;padding:2px 0}
+.sum.total{align-items:baseline;padding-top:8px}
+.sum.total span:first-child{font-weight:600}
+.sum.total .big{font-family:var(--display);font-size:30px;color:var(--ink);line-height:1.1}
+.baht-text{text-align:right;font-size:12px;color:var(--ink-2)}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pay-grid button{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:8px 9px;font-size:12.5px;font-weight:600;cursor:pointer;text-align:left;line-height:1.25;color:var(--ink)}
+.pay-grid button:hover{border-color:var(--pool)}
+.pay-grid button.on{background:var(--whale);border-color:var(--whale-d);color:var(--ink)}
+.rcpt-actions{display:flex;gap:8px;margin-top:12px}
+
+/* ---------- Dashboard ---------- */
+.filter{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.termnav{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:3px}
+.termnav button{border:0;background:transparent;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--ink-2);font-size:18px;line-height:1}
+.termnav button:hover:not(:disabled){background:var(--line-2);color:var(--ink)}
+.termnav button:disabled{opacity:.3;cursor:not-allowed}
+.termnav select{height:30px;border:0;background:transparent;font-weight:600;width:auto;min-width:120px;padding:0 4px;text-align:center;text-align-last:center}
+.term-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.term-strip .mo{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:11px 14px}
+.term-strip .mo.now{border-color:var(--whale);background:var(--whale-t)}
+.term-strip .mo .l{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.term-strip .mo .v{font-family:var(--display);font-weight:600;font-size:19px;margin-top:2px}
+.term-strip .mo .s{font-size:12px;color:var(--ink-3)}
+.bars .br.click{cursor:pointer}
+.bars .br.click:hover .fl{background:var(--pool)}
+.bars .br.on .fl{background:var(--sun)}
+.filter .range{display:inline-flex;align-items:center;gap:6px}
+.filter .range input{width:148px;height:34px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r-card);padding:14px 16px}
+.kpi .l{font-size:12.5px;color:var(--ink-2);font-weight:600}
+.kpi .v{font-family:var(--display);font-size:24px;margin-top:4px;line-height:1.2}
+.kpi .s{font-size:12px;color:var(--ink-3);margin-top:2px}
+.kpi.hero{background:var(--whale);border-color:var(--whale);color:var(--ink)}
+.kpi.hero .l,.kpi.hero .s{color:#2F5773}
+.chart{display:flex;align-items:flex-end;gap:3px;height:180px;padding:6px 0 0;border-bottom:1.5px solid var(--line)}
+.chart .c{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0;position:relative}
+.chart .b{background:var(--whale);border-radius:4px 4px 0 0;min-height:2px;transition:background .1s}
+.chart .c:hover .b{background:var(--pool)}
+.chart-x{display:flex;gap:3px;margin-top:5px}
+.chart-x span{flex:1;text-align:center;font-size:10.5px;color:var(--ink-3);min-width:0;overflow:visible;white-space:nowrap}
+.bars .br{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;margin-bottom:8px;font-size:13px}
+.bars .tr{height:12px;background:var(--line-2);border-radius:6px;overflow:hidden}
+.bars .fl{height:100%;background:var(--whale);border-radius:6px}
+.bars .vv{text-align:right;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.two>.card{margin-top:0}
+
+/* ---------- Tables ---------- */
+.tbl-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line-2);vertical-align:middle}
+th{font-size:12px;color:var(--ink-2);font-weight:600;background:#F7FAFC;white-space:nowrap}
+td.r,th.r{text-align:right}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:#F6FAFD}
+tr.void td{color:var(--ink-3)}
+tr.void td.amt{text-decoration:line-through}
+tfoot td{font-weight:700;background:#F7FAFC;border-top:1.5px solid var(--line)}
+.mx{white-space:nowrap;font-size:12.5px}
+.mx th,.mx td{border:1px solid var(--line-2);text-align:right;padding:7px 9px}
+.mx thead th{text-align:center}
+.mx thead tr:first-child th{background:var(--whale);color:var(--ink);border-color:#A9D2E8}
+.mx tbody td:first-child,.mx tfoot td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+.mx thead tr:nth-child(2) th{background:#F7FAFC;color:var(--ink-2)}
+.mx th.d{text-align:left;position:sticky;left:0;z-index:2;background:var(--whale)}
+.mx tfoot td:first-child{background:var(--whale-t)}
+.mx td.net{background:#F7FAFC;font-weight:600}
+.mx td.tot{background:var(--whale-t);font-weight:700}
+.mx tfoot td{background:var(--whale-t)}
+.items-cell{max-width:320px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pager{display:flex;justify-content:center;gap:5px;margin-top:14px;flex-wrap:wrap}
+.pager button{min-width:32px;height:32px;border-radius:8px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink-2)}
+.pager button.on{background:var(--whale);border-color:var(--whale-d);color:var(--ink)}
+.pager button:disabled{opacity:.35;cursor:not-allowed}
+.pager span{min-width:24px;text-align:center;align-self:center;color:var(--ink-3)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.toolbar input[type=text]{width:220px;height:34px}
+.toolbar select{width:auto;height:34px;padding-right:28px}
+
+/* ---------- Settings ---------- */
+.set-nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.set-sec{display:none}.set-sec.on{display:block}
+.set-sec.card{margin-top:0}
+.ed-table input,.ed-table select{height:34px;padding:0 8px;font-size:13px}
+.ed-table td{padding:5px 4px;border-bottom:1px solid var(--line-2)}
+.ed-table th{padding:7px 4px}
+.help{font-size:12.5px;color:var(--ink-2);margin:4px 0 12px;line-height:1.6}
+.code-box{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;height:220px;background:#F7FAFC;white-space:pre;overflow:auto}
+.logo-prev{width:120px;height:90px;border:1.5px dashed var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden}
+.logo-prev img{max-width:100%;max-height:100%}
+.lockscreen{max-width:420px;margin:40px auto;text-align:center}
+.lockscreen .card{padding:30px}
+
+/* ---------- Modal / toast ---------- */
+#modalRoot{position:fixed;inset:0;background:rgba(15,40,58,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:100}
+#modalRoot.show{display:flex}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:440px;max-height:calc(100vh - 36px);display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(15,40,58,.3);animation:pop .16s ease-out}
+.modal.wide{max-width:720px}
+@keyframes pop{from{transform:scale(.97);opacity:0}to{transform:none;opacity:1}}
+.modal-h{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px}
+.modal-h h3{font-size:18px}
+.modal-b{padding:6px 18px 14px;overflow:auto}
+.modal-f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line-2);flex-wrap:wrap}
+.modal-f .btn{min-width:96px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:5px 12px;font-size:13.5px}
+.kv dt{color:var(--ink-2)}.kv dd{margin:0;font-weight:500}
+.done-hero{text-align:center;padding:8px 0 4px}
+.done-hero .ic{width:56px;height:56px;border-radius:50%;background:var(--ok-t);color:var(--ok);display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:8px}
+.done-hero .bn{font-family:var(--display);font-size:22px}
+.done-hero .tt{font-family:var(--display);font-size:30px;color:var(--pool-d);margin-top:4px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:200;max-width:calc(100vw - 32px);box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.error{background:var(--bad)}
+#renderHolder{position:fixed;left:-99999px;top:0}
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi.hero{grid-column:span 3}}
+@media (max-width:1060px){.pos{grid-template-columns:minmax(0,1fr)}.m-cartbar.show{display:flex}.rcpt-wrap{position:static}.cart{max-height:none}.two{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .m-cartbar{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+  .side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:50}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;width:100%;justify-content:space-around;gap:0}
+  .nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;flex:1;align-items:center}
+  .nav .badge{position:absolute;margin:0;transform:translate(12px,-4px)}
+  .nav button{position:relative}
+  .main{padding:16px 14px 96px}
+  .mobile-top{display:flex!important}
+}
+@media (max-width:640px){
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .card-h .hint{display:none}
+  .kpis{grid-template-columns:1fr 1fr}.kpi.hero{grid-column:span 2}
+  .bars .br{grid-template-columns:100px 1fr 90px}
+  .toolbar input[type=text]{width:100%}
+  .filter .range input{width:130px}
+}
+.m-cartbar{display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:40;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 16px;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(15,40,58,.3)}
+.m-cartbar b{font-family:var(--display);font-weight:500;font-size:20px}
+.m-cartbar .btn{height:36px}
+.mobile-top{display:none;align-items:center;gap:10px;margin-bottom:14px}
+.mobile-top img{width:44px;background:#fff;border-radius:10px;padding:4px}
+.mobile-top b{font-family:var(--display);font-weight:500}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand">
+      <img id="brandMark" alt="">
+      <div><b id="brandTitle">Baby Swimming Rayong</b><small>ระบบขายหน้าร้าน</small></div>
+    </div>
+    <nav class="nav" id="nav">
+      <button data-view="pos" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7H7.5a2 2 0 0 1-2-1.7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>ขายหน้าร้าน</button>
+      <button data-view="dash"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>แดชบอร์ด</button>
+      <button data-view="list"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>รายการขาย<span class="badge" id="pendingBadge" style="display:none"></span></button>
+      <button data-view="students"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg>นักเรียน</button>
+      <button data-view="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>ตั้งค่า</button>
+    </nav>
+    <div class="side-foot">
+      <button class="pill-btn" id="installPill" title="ติดตั้งเป็นแอปบนเครื่องนี้" style="display:none"><span>⬇</span><span>ติดตั้งเป็นแอปบนเครื่องนี้</span></button>
+      <button class="pill-btn" id="syncPill" title="สถานะข้อมูลกลาง"><span class="dot" id="syncDot"></span><span id="syncText">ใช้ข้อมูลเฉพาะเครื่องนี้</span></button>
+      <button class="pill-btn" id="lockPill" title="สิทธิ์ผู้จัดการ"><span id="lockIc">🔒</span><span id="lockText">ผู้จัดการ: ล็อกอยู่</span></button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="mobile-top"><img id="brandMark2" alt=""><b id="brandTitle2">Baby Swimming Rayong</b><span class="spacer"></span><span class="dot" id="syncDot2"></span></div>
+
+    <!-- ================= POS ================= -->
+    <section class="view on" id="view-pos">
+      <div class="pos">
+        <div>
+          <div class="card">
+            <div class="card-h"><h2>ลูกค้า</h2><span class="hint">พิมพ์รหัสนักเรียน ระบบจะดึงข้อมูลเดิมให้</span></div>
+            <div class="grid g4">
+              <div><label class="f" for="saleDate">วันที่ขาย</label><input type="date" id="saleDate"></div>
+              <div><label class="f" for="codeSuffix">รหัสนักเรียน</label><div class="code-in"><span id="codePrefixLbl">RYG-</span><input type="text" id="codeSuffix" inputmode="numeric" autocomplete="off" placeholder="เช่น 123"></div></div>
+              <div><label class="f" for="nickname">ชื่อเล่น</label><input type="text" id="nickname" autocomplete="off" placeholder="ชื่อเล่นนักเรียน"></div>
+              <div><label class="f" for="phone">เบอร์ผู้ปกครอง <span class="muted">(ไม่บังคับ)</span></label><input type="tel" id="phone" autocomplete="off" placeholder="08x-xxx-xxxx"></div>
+            </div>
+            <div class="lookup" id="lookup"></div>
+          </div>
+
+          <div class="card">
+            <div class="tabs" id="catTabs"></div>
+            <div id="catBody"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>รายละเอียดการสมัคร</h2><span class="hint" id="statusAutoHint"></span></div>
+            <label class="f req">ประเภทนักเรียน</label>
+            <div class="seg" id="stuStatusSeg">
+              <button data-v="new">นักเรียนสมัครใหม่</button>
+              <button data-v="renew">นักเรียนต่อคอร์ส</button>
+            </div>
+            <div class="grid g2" style="margin-top:14px">
+              <div>
+                <label class="f req" for="enrollType">รูปแบบการสมัคร</label>
+                <select id="enrollType">
+                  <option value="">— เลือกรูปแบบการสมัคร —</option>
+                  <option value="full">สมัครเต็มเทอม (12 ครั้ง)</option>
+                  <option value="partial_lt7">สมัครไม่เต็มเทอม — น้อยกว่า 7 ครั้ง</option>
+                  <option value="partial_gte7">สมัครไม่เต็มเทอม — ตั้งแต่ 7 ครั้งขึ้นไป</option>
+                  <option value="combo2">สมัครควบเทอม 2 เทอม</option>
+                  <option value="combo3">สมัครควบเทอม 3 เทอม</option>
+                  <option value="combo4">สมัครควบเทอม 4 เทอม</option>
+                </select>
+              </div>
+              <div id="enrollNums" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rcpt-wrap">
+          <div class="rcpt">
+            <div class="rcpt-top">
+              <h2>ใบเสร็จรับเงิน</h2>
+              <div class="meta num" id="rcptMeta"></div>
+            </div>
+            <div class="cart" id="cart"></div>
+            <div class="rcpt-sec">
+              <label class="f">ส่วนลด</label>
+              <div class="row" style="flex-wrap:nowrap">
+                <div class="seg" id="discTypeSeg" style="flex-shrink:0"><button data-v="amount" class="on">บาท</button><button data-v="percent">%</button></div>
+                <input type="number" id="discValue" min="0" step="any" placeholder="0" style="height:36px">
+              </div>
+              <select id="discName" style="margin-top:7px;height:36px" aria-label="ชื่อส่วนลด"></select>
+              <input type="text" id="discNameOther" placeholder="ระบุชื่อส่วนลด" style="margin-top:7px;height:36px;display:none">
+            </div>
+            <div class="rcpt-sec num">
+              <div class="sum"><span>ยอดรวม</span><span id="sumSub">฿0</span></div>
+              <div class="sum"><span id="sumDiscLbl">ส่วนลด</span><span id="sumDisc">฿0</span></div>
+              <div class="sum total"><span>สุทธิ</span><span class="big" id="sumTotal">฿0</span></div>
+              <div class="baht-text" id="sumText"></div>
+            </div>
+            <div class="rcpt-sec">
+              <label class="f">วิธีชำระเงิน</label>
+              <div class="pay-grid" id="payGrid"></div>
+              <div class="grid g2" style="margin-top:10px;gap:8px">
+                <div><label class="f" for="receiver">ผู้รับเงิน</label><select id="receiver" style="height:36px"></select></div>
+                <div><label class="f" for="billNote">หมายเหตุบิล</label><input type="text" id="billNote" style="height:36px" placeholder="ไม่บังคับ"></div>
+              </div>
+            </div>
+          </div>
+          <div class="rcpt-edge"></div>
+          <div class="rcpt-actions">
+            <button class="btn btn-ghost" id="btnClearCart" style="flex:1">ล้างบิล</button>
+            <button class="btn btn-sun btn-lg" id="btnConfirm" style="flex:2.2">ยืนยันการขาย</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= DASHBOARD ================= -->
+    <section class="view" id="view-dash">
+      <div class="page-h">
+        <div><h1>แดชบอร์ด</h1><p id="dashLabel"></p></div>
+        <div class="filter" id="dashFilter"></div>
+      </div>
+      <div class="term-strip" id="dashStrip"></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card">
+        <div class="card-h"><h2 id="chartTitle">ยอดสุทธิรายวัน</h2><span class="hint">ไม่รวมบิลที่ยกเลิก</span></div>
+        <div id="chart"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><div><h2>เปรียบเทียบยอดขายรายเทอม</h2><div class="hint">8 เทอมล่าสุด · กดที่แถบเพื่อดูเทอมนั้น</div></div></div>
+        <div class="bars" id="barsTerm"></div>
+      </div>
+      <div class="two">
+        <div class="card"><div class="card-h"><h2>แยกตามวิธีชำระเงิน</h2><span class="hint">ยอดสุทธิ</span></div><div class="bars" id="barsPay"></div></div>
+        <div class="card"><div class="card-h"><h2>แยกตามหมวดรายการ</h2><span class="hint">ก่อนหักส่วนลด</span></div><div class="bars" id="barsCat"></div></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-h">
+          <div><h2>ตารางสรุปยอดขายรายวัน</h2><div class="hint" id="mxHint">แยกตามวิธีชำระเงิน ก่อนและหลังหักส่วนลด</div></div>
+        </div>
+        <div class="tbl-wrap"><table class="mx num" id="mxTable"></table></div>
+        <div class="empty" id="mxEmpty" style="display:none">ยังไม่มีการขายในช่วงนี้</div>
+        <div class="pager" id="mxPager"></div>
+      </div>
+    </section>
+
+    <!-- ================= LIST ================= -->
+    <section class="view" id="view-list">
+      <div class="page-h">
+        <div><h1>รายการขาย</h1><p id="listLabel"></p></div>
+        <div class="filter" id="listFilter"></div>
+      </div>
+      <div class="term-strip" id="listStrip"></div>
+      <div class="two" style="margin-top:0">
+        <div class="card">
+          <div class="card-h"><h2>สรุปตามวิธีชำระเงิน</h2></div>
+          <div class="tbl-wrap"><table class="num"><thead><tr><th>วิธีชำระเงิน</th><th class="r">บิล</th><th class="r">ยอดสุทธิ</th></tr></thead><tbody id="paySumBody"></tbody><tfoot><tr><td>รวม</td><td class="r" id="paySumCount">0</td><td class="r" id="paySumTotal">฿0</td></tr></tfoot></table></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>จำนวนที่ขายแต่ละรายการ</h2><span class="hint">ก่อนหักส่วนลด</span></div>
+          <div class="tbl-wrap"><table class="num"><thead><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">ยอดรวม</th></tr></thead><tbody id="tallyBody"></tbody></table></div>
+          <div class="empty" id="tallyEmpty" style="display:none">ยังไม่มีข้อมูล</div>
+          <div class="pager" id="tallyPager"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-h">
+          <div class="toolbar">
+            <input type="text" id="listSearch" placeholder="ค้นหา รหัส / ชื่อเล่น / เลขที่บิล / เบอร์">
+            <select id="listPay"><option value="">ทุกวิธีชำระ</option></select>
+            <select id="listStatus">
+              <option value="">ทุกสถานะ</option>
+              <option value="pending">รอตรวจสอบ</option>
+              <option value="done">ตรวจสอบแล้ว</option>
+              <option value="void">ยกเลิกแล้ว</option>
+              <option value="dup">ข้อมูลซ้ำ (นำเข้า)</option>
+            </select>
+          </div>
+          <div class="toolbar">
+            <input type="file" id="importFile" accept=".xlsx,.xls" hidden>
+            <button class="btn btn-ghost btn-sm" id="btnImport">⬆ นำเข้า Excel</button>
+            <button class="btn btn-primary btn-sm" id="btnExportAC">⬇ Export ไฟล์ AC</button>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table class="num">
+            <thead><tr><th>วันที่</th><th>เลขที่บิล</th><th>นักเรียน</th><th>รายการ</th><th>ชำระ</th><th>ผู้รับเงิน</th><th class="r">ส่วนลด</th><th class="r">สุทธิ</th><th>สถานะ</th></tr></thead>
+            <tbody id="txBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="txEmpty" style="display:none">ไม่พบรายการตามเงื่อนไขที่เลือก</div>
+        <div class="pager" id="txPager"></div>
+      </div>
+    </section>
+
+    <!-- ================= STUDENTS ================= -->
+    <section class="view" id="view-students">
+      <div class="page-h">
+        <div><h1>นักเรียน</h1><p>รวบรวมจากประวัติการขาย กดที่แถวเพื่อดูประวัติทั้งหมด</p></div>
+        <div class="toolbar"><input type="text" id="stuSearch" placeholder="ค้นหา รหัส / ชื่อเล่น / เบอร์"></div>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap">
+          <table class="num">
+            <thead><tr><th>รหัส</th><th>ชื่อเล่น</th><th>เบอร์</th><th class="r">จำนวนบิล</th><th class="r">ยอดรวม</th><th>ซื้อล่าสุด</th><th>รายการล่าสุด</th></tr></thead>
+            <tbody id="stuBody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stuEmpty" style="display:none">ยังไม่มีข้อมูลนักเรียน</div>
+        <div class="pager" id="stuPager"></div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings"></section>
+  </main>
+</div>
+
+<div class="m-cartbar" id="mCartBar"><span><span class="small" id="mCartCount"></span><br><b class="num" id="mCartTotal"></b></span><span class="spacer"></span><button class="btn btn-sun" id="mCartGo">ไปที่บิล</button></div>
+<div id="modalRoot"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="renderHolder"></div>
+<div id="printArea"></div>
+<script>
+'use strict';
+const DEFAULT_MARK = "data:image/png;base64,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";
+const DEFAULT_LOGO = "data:image/png;base64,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";
+
+/* =====================================================================
+   Utilities
+   ===================================================================== */
+const $  = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const pad = n => String(n).padStart(2,'0');
+const isoOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const todayISO = () => isoOf(new Date());               // local date (not UTC) — fixes early-morning off-by-one
+const parseISO = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
+const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+const r2 = n => Math.round((Number(n)||0)*100)/100;
+const fmtN = n => { const v = r2(n); const d = Number.isInteger(v) ? 0 : 2; return v.toLocaleString('th-TH',{minimumFractionDigits:d,maximumFractionDigits:d}); };
+const fmt = n => '฿' + fmtN(n);
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(iso, long){
+  if(!isISO(iso)) return iso || '-';
+  return parseISO(iso).toLocaleDateString('th-TH', long ? {day:'numeric',month:'long',year:'numeric'} : {day:'numeric',month:'short',year:'2-digit'});
+}
+function rid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function safeFile(s){ return String(s||'').replace(/[\\/:*?"<>|]/g,'').trim(); }
+function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+
+/* Thai baht text, e.g. 10,500 -> "หนึ่งหมื่นห้าร้อยบาทถ้วน" */
+function bahtText(amount){
+  amount = r2(Math.abs(amount));
+  const baht = Math.floor(amount), satang = Math.round((amount - baht) * 100);
+  const N = ['ศูนย์','หนึ่ง','สอง','สาม','สี่','ห้า','หก','เจ็ด','แปด','เก้า'];
+  const P = ['','สิบ','ร้อย','พัน','หมื่น','แสน'];
+  const read6 = x => {
+    const d = String(x).split('').reverse().map(Number); let s = '';
+    for(let i=d.length-1;i>=0;i--){
+      const v = d[i]; if(!v) continue;
+      if(i===1 && v===1) s += 'สิบ';
+      else if(i===1 && v===2) s += 'ยี่สิบ';
+      else if(i===0 && v===1 && d.length>1 && d.slice(1).some(Boolean)) s += 'เอ็ด';
+      else s += N[v] + P[i];
+    }
+    return s;
+  };
+  const read = x => { if(x===0) return ''; const m = Math.floor(x/1e6), rest = x % 1e6; return (m ? read(m)+'ล้าน' : '') + read6(rest); };
+  if(baht===0 && satang===0) return 'ศูนย์บาทถ้วน';
+  return (baht ? read(baht)+'บาท' : '') + (satang ? read6(satang)+'สตางค์' : 'ถ้วน');
+}
+
+/* =====================================================================
+   Storage keys (transaction / cloud / password keys match v1 so old data carries over)
+   ===================================================================== */
+const K = {
+  tx:'ac_pos_transactions_v1', cloud:'ac_pos_cloud_url', pw:'ac_pos_review_password',
+  settings:'bsr_pos_settings_v2', dirty:'bsr_pos_dirty_v2', device:'bsr_pos_device_code', lastRecv:'bsr_pos_last_receiver', lastSync:'bsr_pos_last_sync',
+  welcomed:'bsr_pos_welcomed'
+};
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v===null ? d : v; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, v); return true; }catch(e){ return false; } },
+  json(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
+};
+
+/* =====================================================================
+   Settings (everything the school may want to change without touching code)
+   ===================================================================== */
+const DEFAULT_SETTINGS = {
+  updatedAt: '1970-01-01T00:00:00.000Z',
+  appTitle: 'Baby Swimming Rayong',
+  schoolName: 'ศูนย์ว่ายน้ำเด็กเล็ก เบบี้สวิมมิ่ง สาขาระยอง',
+  address: '119 หมู่ 7 ตำบลเนินพระ อำเภอเมือง จังหวัดระยอง 21000',
+  phone: '082 454 2499',
+  email: 'babyswimming.ryg@gmail.com',
+  taxId: '',
+  branch: 'สาขาระยอง',
+  codePrefix: 'RYG-',
+  billPrefix: 'RYG',
+  logo: '',
+  diffPerSession: 125,
+  diffExportName: 'ส่วนต่างเด็กเล็ก เลื่อนชั้น',
+  products: [
+    {code:'full30',  category:'ค่าเรียน', group:'ค่าเรียนเต็มคอร์ส', label:'1 เทอม (12 ครั้ง) 30 นาที', name:'ค่าเรียนเต็มคอร์ส 1 เทอม (12 ครั้ง) 30 นาที', price:9000,  unit:'คอร์ส', exportName:'เด็กเล็ก {qty} เทอม', active:true},
+    {code:'full45',  category:'ค่าเรียน', group:'ค่าเรียนเต็มคอร์ส', label:'1 เทอม (12 ครั้ง) 45 นาที', name:'ค่าเรียนเต็มคอร์ส 1 เทอม (12 ครั้ง) 45 นาที', price:10500, unit:'คอร์ส', exportName:'เด็กโต {qty} เทอม', active:true},
+    {code:'per30',   category:'ค่าเรียน', group:'ค่าเรียนรายครั้ง', label:'รายครั้ง 30 นาที', name:'ค่าเรียนรายครั้ง 30 นาที', price:775, unit:'ครั้ง', exportName:'เด็กเล็ก {qty} ครั้ง', active:true},
+    {code:'per45',   category:'ค่าเรียน', group:'ค่าเรียนรายครั้ง', label:'รายครั้ง 45 นาที', name:'ค่าเรียนรายครั้ง 45 นาที', price:925, unit:'ครั้ง', exportName:'เด็กโต {qty} ครั้ง', active:true},
+    {code:'pkg30',   category:'ค่าเรียน', group:'Package', label:'Package 30 นาที', name:'Package 30 นาที', price:10000, unit:'คอร์ส', exportName:'แพคเกจ เด็กเล็ก', active:true},
+    {code:'pkg45',   category:'ค่าเรียน', group:'Package', label:'Package 45 นาที', name:'Package 45 นาที', price:11500, unit:'คอร์ส', exportName:'แพคเกจ เด็กโต', active:true},
+    {code:'pkg1_30', category:'ค่าเรียน', group:'Package', label:'Package 1 ครั้ง 30 นาที', name:'Package 1 ครั้ง 30 นาที', price:875, unit:'ครั้ง', exportName:'แพคเกจ 1 ครั้ง', active:true},
+    {code:'pkg1_45', category:'ค่าเรียน', group:'Package', label:'Package 1 ครั้ง 45 นาที', name:'Package 1 ครั้ง 45 นาที', price:1025, unit:'ครั้ง', exportName:'แพคเกจ 1 ครั้ง', active:true},
+    {code:'trial',   category:'ค่าเรียน', group:'ทดลองเรียน', label:'ทดลองเรียน', name:'ทดลองเรียน', price:500, unit:'ครั้ง', exportName:'', active:true},
+    {code:'walk30',  category:'ค่าเรียน', group:'Walk-in', label:'Walk-in 30 นาที', name:'Walk-in 30 นาที', price:975, unit:'ครั้ง', exportName:'วอล์คอิน เด็กเล็ก', active:true},
+    {code:'walk45',  category:'ค่าเรียน', group:'Walk-in', label:'Walk-in 45 นาที', name:'Walk-in 45 นาที', price:1125, unit:'ครั้ง', exportName:'วอล์คอิน เด็กโต', active:true},
+    {code:'priv_small', category:'ค่าเรียน', group:'Private', label:'Private เด็กเล็ก', name:'Private เด็กเล็ก', price:18000, unit:'ครั้ง', exportName:'ไพรเวท เด็กเล็ก', active:true},
+    {code:'priv_big',   category:'ค่าเรียน', group:'Private', label:'Private เด็กโต', name:'Private เด็กโต', price:21000, unit:'ครั้ง', exportName:'ไพรเวท เด็กโต', active:true},
+    {code:'REG',     category:'ค่าลงทะเบียน', group:'ค่าลงทะเบียน', label:'ค่าลงทะเบียน', name:'ค่าลงทะเบียน', price:1000, unit:'รายการ', exportName:'ค่าลงทะเบียน', active:true}
+  ],
+  payments: [
+    {name:'เงินสด', receipt:'เงินสด', cash:true},
+    {name:'โอน SCB KIDDING', receipt:'เงินโอนชำระ', cash:false},
+    {name:'โอน SCB', receipt:'เงินโอนชำระ', cash:false},
+    {name:'บัตรเครดิตกรุงเทพ', receipt:'บัตรเครดิต', cash:false},
+    {name:'แสกนบัตรเครดิต SCB', receipt:'บัตรเครดิต', cash:false}
+  ],
+  staff: ['ธวัชชัย','ธีรพงศ์','สหรัฐ','เณศรา','นวณัฏฐ์','กนกลักษณ์','เบญจวรรณ'],
+  discounts: [
+    {name:'Golden Week', type:'amount', value:''},
+    {name:'ควบเทอม', type:'amount', value:''},
+    {name:'โปรพี่น้อง', type:'amount', value:''}
+  ]
+};
+/* Names used by very old bills (before items carried a product code) */
+const LEGACY_NAME_TO_CODE = {
+  'ค่าเรียนเต็มคอร์ส 1 เทอม (12 ครั้ง) 30 นาที':'full30','ค่าเรียนเต็มคอร์ส 1 เทอม (12 ครั้ง) 45 นาที':'full45',
+  'ค่าเรียนรายครั้ง 30 นาที':'per30','ค่าเรียนรายครั้ง 45 นาที':'per45','Walk-in 30 นาที':'walk30','Walk-in 45 นาที':'walk45',
+  'Package 30 นาที':'pkg30','Package 45 นาที':'pkg45','Package 1 ครั้ง 30 นาที':'pkg1_30','Package 1 ครั้ง 45 นาที':'pkg1_45',
+  'Private เด็กเล็ก':'priv_small','Private เด็กโต':'priv_big','ค่าลงทะเบียน':'REG'
+};
+const ENROLL_LABELS = {
+  full:'สมัครเต็มเทอม (12 ครั้ง)', partial_lt7:'สมัครไม่เต็มเทอม (น้อยกว่า 7 ครั้ง)', partial_gte7:'สมัครไม่เต็มเทอม (ตั้งแต่ 7 ครั้งขึ้นไป)',
+  combo2:'สมัครควบเทอม 2 เทอม', combo3:'สมัครควบเทอม 3 เทอม', combo4:'สมัครควบเทอม 4 เทอม'
+};
+const CAT_DIFF = 'ชำระส่วนต่าง', CAT_OTHER = 'ชำระอื่นๆ';
+
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function loadSettings(){
+  const s = LS.json(K.settings, null);
+  const base = clone(DEFAULT_SETTINGS);
+  if(!s || typeof s!=='object') return base;
+  const out = Object.assign(base, s);
+  ['products','payments','discounts'].forEach(k=>{ if(!Array.isArray(out[k]) || !out[k].length) out[k] = clone(DEFAULT_SETTINGS[k]); });
+  if(!Array.isArray(out.staff)) out.staff = clone(DEFAULT_SETTINGS.staff);
+  return out;
+}
+let settings = loadSettings();
+function saveSettings(touch=true){
+  if(touch) settings.updatedAt = new Date().toISOString();
+  if(!LS.set(K.settings, JSON.stringify(settings))) toast('บันทึกการตั้งค่าไม่สำเร็จ (พื้นที่เก็บข้อมูลของเบราว์เซอร์เต็มหรือถูกปิด)','error');
+}
+const productByCode = code => settings.products.find(p=>p.code===code);
+const payInfo = name => settings.payments.find(p=>p.name===name);
+function receiptPayLabel(pm){
+  const p = payInfo(pm); if(p && p.receipt) return p.receipt;
+  if(/เงินสด/.test(pm||'')) return 'เงินสด';
+  if(/โอน/.test(pm||'')) return 'เงินโอนชำระ';
+  if(/บัตร/.test(pm||'')) return 'บัตรเครดิต';
+  return pm || '-';
+}
+
+/* =====================================================================
+   Transactions
+   ===================================================================== */
+let transactions = [];
+const isActive = t => !t.deleted && t.status!=='void';
+const isVisible = t => !t.deleted;
+
+function normTx(t){
+  if(!t || typeof t!=='object') return null;
+  if(!t.id) t.id = 'TX' + rid();
+  t.items = Array.isArray(t.items) ? t.items : [];
+  t.items.forEach(it=>{
+    it.qty = Number(it.qty)||0; it.unitPrice = Number(it.unitPrice)||0;
+    it.lineTotal = (it.lineTotal===undefined || it.lineTotal==='') ? r2(it.qty*it.unitPrice) : Number(it.lineTotal)||0;
+  });
+  t.subtotal = Number(t.subtotal)||0; t.total = Number(t.total)||0; t.discountAmount = Number(t.discountAmount)||0;
+  t.date = isISO(t.date) ? t.date : String(t.date||'').slice(0,10);
+  t.createdAt = t.createdAt || new Date(0).toISOString();
+  t.updatedAt = t.updatedAt || t.createdAt;
+  t.status = t.status || 'ok';
+  t.reviewStatus = t.reviewStatus || 'pending';
+  return t;
+}
+function loadLocal(){
+  const arr = LS.json(K.tx, null);
+  transactions = (Array.isArray(arr) ? arr : []).map(normTx).filter(Boolean);
+}
+async function loadFallbackStorage(){
+  // Only used when localStorage is unavailable (e.g. running inside the Claude app preview)
+  if(transactions.length || !(window.storage && window.storage.get)) return;
+  try{ const r = await window.storage.get(K.tx, false); if(r && r.value){ transactions = JSON.parse(r.value).map(normTx).filter(Boolean); } }catch(e){}
+}
+function saveLocal(){
+  const payload = JSON.stringify(transactions);
+  const ok = LS.set(K.tx, payload);
+  if(window.storage && window.storage.set){ window.storage.set(K.tx, payload, false).catch(()=>{}); }
+  if(!ok) toast('บันทึกลงเครื่องไม่สำเร็จ — กรุณาสำรองข้อมูล (ตั้งค่า › สำรองข้อมูล) ทันที','error');
+  return ok;
+}
+/* Every change goes through here: timestamp, mark for cloud, persist, sync */
+function commitTx(list){
+  const now = new Date().toISOString();
+  list.forEach(t=>{ t.updatedAt = now; dirty.add(t.id); });
+  LS.set(K.dirty, JSON.stringify([...dirty]));
+  saveLocal();
+  scheduleSync();
+}
+function billPrefixFor(date){
+  const [y,m] = String(date).split('-');
+  // device code (set per computer) keeps bill numbers unique when several computers sell at once
+  const dev = LS.get(K.device,'').trim();
+  return (settings.billPrefix||'') + (dev ? dev + '-' : '') + pad((Number(y)+543)%100) + (m||'00') + '-';
+}
+function nextBillNo(date){
+  const p = billPrefixFor(date); let max = 0;
+  transactions.forEach(t=>{ if(t.billNo && t.billNo.startsWith(p)){ const n = parseInt(t.billNo.slice(p.length),10); if(n>max) max = n; } });
+  return p + String(max+1).padStart(4,'0');
+}
+const billLabel = t => t.billNo || t.id;
+
+/* =====================================================================
+   Cloud sync (Google Sheets via Apps Script)
+   Merges by bill id + updatedAt, so several computers can sell at the same time
+   without overwriting each other. Works with the old script (full list upload)
+   and the new v2 script (sends only changed bills).
+   ===================================================================== */
+let cloudUrl = LS.get(K.cloud, '');
+let dirty = new Set(LS.json(K.dirty, []));
+let syncing = false, syncAgain = false, syncTimer = null, cloudState = 'off', cloudErr = '';
+
+function setCloud(state, err){
+  cloudState = state; cloudErr = err || '';
+  const map = {
+    off:['','ใช้ข้อมูลเฉพาะเครื่องนี้'],
+    sync:['sync','กำลังซิงก์ข้อมูลกลาง…'],
+    ok:['ok','ข้อมูลกลาง: ซิงก์แล้ว'],
+    err:['err','ซิงก์ไม่สำเร็จ — ข้อมูลอยู่ในเครื่องนี้']
+  };
+  const [cls, text] = map[state] || map.off;
+  ['syncDot','syncDot2'].forEach(id=>{ const el = $('#'+id); if(el) el.className = 'dot ' + cls; });
+  $('#syncText').textContent = text;
+  $('#syncPill').title = err ? ('ข้อผิดพลาด: '+err) : text;
+  if(currentView==='settings' && settingsUnlocked) renderCloudStatus();
+}
+function mergeTx(local, remote){
+  const m = new Map(local.map(t=>[t.id,t])); let changed = false;
+  remote.forEach(r0=>{
+    const r = normTx(r0); if(!r) return;
+    const l = m.get(r.id);
+    if(!l || String(r.updatedAt) > String(l.updatedAt)){ m.set(r.id, r); changed = true; }
+  });
+  return {list:[...m.values()], changed};
+}
+function cloudSettingsPayload(){ const s = clone(settings); delete s.logo; return s; }
+async function cloudGet(){
+  const res = await fetch(cloudUrl, {method:'GET', cache:'no-store'});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  const data = await res.json();
+  if(data && data.error) throw new Error(String(data.error));
+  if(!data || !Array.isArray(data.transactions)) throw new Error('รูปแบบข้อมูลจาก URL ไม่ถูกต้อง');
+  return data;
+}
+async function cloudPost(body){
+  // text/plain avoids a CORS preflight to Apps Script
+  await fetch(cloudUrl, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)});
+}
+function scheduleSync(ms){
+  if(!cloudUrl) return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(()=>syncNow(), ms==null ? 1200 : ms);
+}
+async function syncNow(){
+  if(!cloudUrl){ setCloud('off'); return false; }
+  if(syncing){ syncAgain = true; return false; }
+  syncing = true; setCloud('sync');
+  try{
+    const data = await cloudGet();
+    const version = Number(data.version)||1;
+    const remoteIds = new Set(data.transactions.map(t=>t && t.id));
+    const {list, changed} = mergeTx(transactions, data.transactions);
+    transactions = list;
+    transactions.forEach(t=>{ if(!remoteIds.has(t.id)) dirty.add(t.id); });
+
+    let settingsNewer = false;
+    if(data.settings && typeof data.settings==='object'){
+      if(String(data.settings.updatedAt||'') > String(settings.updatedAt||'')){
+        const logo = settings.logo;
+        settings = Object.assign(clone(DEFAULT_SETTINGS), data.settings, {logo});
+        saveSettings(false); applySettingsToUI();
+      }else if(String(settings.updatedAt) > String(data.settings.updatedAt||'')) settingsNewer = true;
+    }else if(settings.updatedAt !== DEFAULT_SETTINGS.updatedAt) settingsNewer = true;
+
+    saveLocal();
+    if(dirty.size || settingsNewer){
+      const sending = [...dirty];
+      const payload = version>=2 ? transactions.filter(t=>dirty.has(t.id)) : transactions;
+      await cloudPost({transactions: payload, settings: cloudSettingsPayload()});
+      sending.forEach(id=>dirty.delete(id));
+      LS.set(K.dirty, JSON.stringify([...dirty]));
+    }
+    LS.set(K.lastSync, new Date().toISOString());
+    setCloud('ok');
+    if(changed) renderAll();
+    return true;
+  }catch(e){
+    console.error('sync error', e);
+    let msg = e && e.message ? e.message : String(e);
+    if(/Failed to fetch|NetworkError|Load failed/i.test(msg))
+      msg = navigator.onLine ? 'ติดต่อ URL ไม่ได้ — ตรวจว่า URL ถูกต้อง (ไม่มีช่องว่าง) และ Apps Script ตั้ง "ผู้มีสิทธิ์เข้าถึง: ทุกคน"' : 'ไม่มีอินเทอร์เน็ต — ข้อมูลเก็บในเครื่องนี้ จะซิงก์เมื่อเน็ตกลับมา';
+    else if(/HTTP 40[134]/.test(msg)) msg += ' — URL ไม่ถูกต้อง หรือ Apps Script ไม่ได้ตั้ง "ผู้มีสิทธิ์เข้าถึง: ทุกคน"';
+    setCloud('err', msg);
+    return false;
+  }finally{
+    syncing = false;
+    if(syncAgain){ syncAgain = false; scheduleSync(400); }
+  }
+}
+
+/* =====================================================================
+   Manager lock (one password unlock lasts 10 minutes)
+   ===================================================================== */
+let unlockUntil = 0;
+const UNLOCK_MS = 10*60*1000;
+// The program is published on the web, so no password is written in the code.
+// Each computer sets its own manager password the first time it is needed.
+const getPw = () => LS.get(K.pw, '');
+function setupPassword(reason){
+  return new Promise(resolve=>{
+    let done = false; const finish = v=>{ if(done) return; done = true; resolve(v); };
+    openModal({
+      title:'ตั้งรหัสผ่านผู้จัดการของเครื่องนี้',
+      body:`<p class="muted" style="margin:0 0 12px">เครื่องนี้ยังไม่มีรหัสผ่านผู้จัดการ กรุณาตั้งก่อนใช้งาน${reason?' ('+esc(reason)+')':''}</p>
+        <div class="grid"><div><label class="f" for="mPwN1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)</label><input type="password" id="mPwN1" autocomplete="new-password"></div>
+        <div><label class="f" for="mPwN2">ยืนยันรหัสผ่าน</label><input type="password" id="mPwN2" autocomplete="new-password"></div></div>
+        <p class="small muted" style="margin:8px 0 0">รหัสนี้เก็บเฉพาะในเครื่องนี้ เปลี่ยนภายหลังได้ที่ ตั้งค่า › รหัสผ่าน</p>`,
+      actions:[
+        {label:'ยกเลิก', kind:'ghost', onClick:()=>{ closeModal(); finish(false); }},
+        {label:'ตั้งรหัสผ่าน', kind:'primary', onClick:()=>{
+          const a = $('#mPwN1').value, b = $('#mPwN2').value;
+          if(a.length<4){ toast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร','error'); return $('#mPwN1').focus(); }
+          if(a!==b){ toast('ยืนยันรหัสผ่านไม่ตรงกัน','error'); return $('#mPwN2').select(); }
+          LS.set(K.pw, a); unlockUntil = Date.now()+UNLOCK_MS; updateLockUI(); closeModal(); toast('ตั้งรหัสผ่านแล้ว'); finish(true);
+        }}
+      ],
+      onClose:()=>finish(false),
+      focus:'#mPwN1'
+    });
+  });
+}
+const isUnlocked = () => Date.now() < unlockUntil;
+function updateLockUI(){
+  const u = isUnlocked();
+  $('#lockIc').textContent = u ? '🔓' : '🔒';
+  $('#lockText').textContent = u ? 'ผู้จัดการ: ปลดล็อกแล้ว (กดเพื่อล็อก)' : 'ผู้จัดการ: ล็อกอยู่';
+}
+setInterval(()=>{ if(unlockUntil && !isUnlocked()){ unlockUntil = 0; updateLockUI(); if(currentView==='settings'){ settingsUnlocked=false; renderSettings(); } } }, 15000);
+function requireManager(reason){
+  if(isUnlocked()){ unlockUntil = Date.now()+UNLOCK_MS; return Promise.resolve(true); }
+  if(!getPw()) return setupPassword(reason);
+  return new Promise(resolve=>{
+    let done = false; const finish = v=>{ if(done) return; done = true; resolve(v); };
+    openModal({
+      title:'ใส่รหัสผ่านผู้จัดการ',
+      body:`<p class="muted" style="margin:0 0 12px">${esc(reason)}</p><input type="password" id="mPw" autocomplete="off" placeholder="รหัสผ่าน"><p class="small muted" style="margin:8px 0 0">ปลดล็อกครั้งเดียว ใช้ต่อได้ 10 นาที</p>`,
+      actions:[
+        {label:'ยกเลิก', kind:'ghost', onClick:()=>{ closeModal(); finish(false); }},
+        {label:'ยืนยัน', kind:'primary', onClick:()=>{
+          const v = $('#mPw').value;
+          if(v === getPw()){ unlockUntil = Date.now()+UNLOCK_MS; updateLockUI(); closeModal(); finish(true); }
+          else{ toast('รหัสผ่านไม่ถูกต้อง','error'); $('#mPw').select(); }
+        }}
+      ],
+      onClose:()=>finish(false),
+      focus:'#mPw'
+    });
+  });
+}
+
+/* =====================================================================
+   Modal + toast
+   ===================================================================== */
+let modalCfg = null;
+function openModal(cfg){
+  modalCfg = cfg;
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal ${cfg.wide?'wide':''}" role="dialog" aria-modal="true" aria-label="${esc(cfg.title)}">
+    <div class="modal-h"><h3>${esc(cfg.title)}</h3><button class="icon-btn" data-mclose aria-label="ปิด">✕</button></div>
+    <div class="modal-b">${cfg.body||''}</div>
+    ${cfg.actions && cfg.actions.length ? `<div class="modal-f">${cfg.actions.map((a,i)=>`<button class="btn btn-${a.kind||'ghost'}" data-mi="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}
+  </div>`;
+  root.classList.add('show');
+  setTimeout(()=>{ const f = cfg.focus ? $(cfg.focus, root) : $('.modal-f .btn:last-child', root); if(f) f.focus(); }, 30);
+}
+function closeModal(byUser){
+  const cfg = modalCfg; modalCfg = null;
+  $('#modalRoot').classList.remove('show'); $('#modalRoot').innerHTML = '';
+  if(byUser && cfg && cfg.onClose) cfg.onClose();
+}
+(function wireModal(){
+  const root = $('#modalRoot'); let downOnBackdrop = false;
+  root.addEventListener('mousedown', e=>{ downOnBackdrop = e.target===root; });
+  root.addEventListener('click', e=>{
+    if(e.target===root && downOnBackdrop) return closeModal(true);
+    if(e.target.closest('[data-mclose]')) return closeModal(true);
+    const b = e.target.closest('[data-mi]');
+    if(b && modalCfg && modalCfg.actions){ const a = modalCfg.actions[+b.dataset.mi]; if(a && a.onClick) a.onClick(); }
+  });
+  document.addEventListener('keydown', e=>{
+    if(!root.classList.contains('show')) return;
+    if(e.key==='Escape'){ e.preventDefault(); closeModal(true); }
+    if(e.key==='Enter' && e.target.tagName==='INPUT' && modalCfg && modalCfg.actions && modalCfg.actions.length){
+      e.preventDefault(); const a = modalCfg.actions[modalCfg.actions.length-1]; if(a.onClick) a.onClick();
+    }
+  });
+})();
+function confirmBox(title, html, okLabel, danger){
+  return new Promise(resolve=>{
+    let done=false; const fin=v=>{ if(done) return; done=true; resolve(v); };
+    openModal({ title, body: html,
+      actions:[{label:'ยกเลิก',kind:'ghost',onClick:()=>{closeModal();fin(false);}},{label:okLabel||'ยืนยัน',kind:danger?'danger':'primary',onClick:()=>{closeModal();fin(true);}}],
+      onClose:()=>fin(false) });
+  });
+}
+let toastTimer;
+function toast(msg, type){
+  const t = $('#toast'); t.textContent = msg; t.className = 'show' + (type==='error' ? ' error' : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>{ t.className = ''; }, type==='error' ? 4200 : 2600);
+}
+
+/* =====================================================================
+   Date range filter component (shared by dashboard and list)
+   ===================================================================== */
+/* ---- Terms: the school year has 4 terms of 3 months (1 = ม.ค.–มี.ค. … 4 = ต.ค.–ธ.ค.) ---- */
+const termOf = d => ({y:d.getFullYear(), q:Math.floor(d.getMonth()/3)+1});
+const currentTerm = () => termOf(new Date());
+const termIndex = t => t.y*4 + (t.q-1);
+const termFromIndex = i => ({y:Math.floor(i/4), q:(i%4)+1});
+const termShift = (t,n) => termFromIndex(termIndex(t)+n);
+const sameTerm = (a,b) => !!a && !!b && a.y===b.y && a.q===b.q;
+const termRange = t => [isoOf(new Date(t.y,(t.q-1)*3,1)), isoOf(new Date(t.y,t.q*3,0))];
+const termLabel = t => 'เทอม ' + t.q + '/' + (t.y+543);
+const termOfISO = iso => isISO(iso) ? termOf(parseISO(iso)) : null;
+function termMonths(t){
+  const [a,b] = termRange(t);
+  return parseISO(a).toLocaleDateString('th-TH',{month:'short'}) + ' – ' + parseISO(b).toLocaleDateString('th-TH',{month:'short'}) + ' ' + (t.y+543);
+}
+function termMonthList(t){
+  return [0,1,2].map(i=>{ const d = new Date(t.y,(t.q-1)*3+i,1); return {key:isoOf(d).slice(0,7), label:d.toLocaleDateString('th-TH',{month:'long'})}; });
+}
+function earliestTerm(){
+  let min = '';
+  transactions.forEach(t=>{ if(isVisible(t) && isISO(t.date) && (!min || t.date<min)) min = t.date; });
+  return min ? termOf(parseISO(min)) : currentTerm();
+}
+function termOptions(sel){
+  const lo = Math.min(termIndex(earliestTerm()), termIndex(sel));
+  const hi = Math.max(termIndex(currentTerm())+1, termIndex(sel));
+  const out = []; for(let i=hi;i>=lo;i--) out.push(termFromIndex(i));
+  return out;
+}
+const PRESETS = [['term','เทอมปัจจุบัน'],['year','ทั้งปี'],['all','ทั้งหมด']];
+function applyPreset(s){
+  if(!s.term) s.term = currentTerm();
+  if(s.preset==='term'){ [s.from, s.to] = termRange(s.term); }
+  else if(s.preset==='year'){ s.from = s.term.y+'-01-01'; s.to = s.term.y+'-12-31'; }
+  else if(s.preset==='all'){ s.from = ''; s.to = ''; }
+}
+function makeFilter(el, state, onChange){
+  if(!state.term) state.term = currentTerm();
+  const draw = ()=>{
+    const cur = currentTerm(), max = termIndex(cur)+1;
+    const termMode = state.preset==='term' || state.preset==='year';
+    el.innerHTML = `
+      <div class="termnav">
+        <button data-t="-1" title="เทอมก่อนหน้า" aria-label="เทอมก่อนหน้า">‹</button>
+        <select data-tsel aria-label="เลือกเทอม">${termOptions(state.term).map(t=>`<option value="${termIndex(t)}" ${sameTerm(t,state.term)?'selected':''}>${termLabel(t)}${sameTerm(t,cur)?' • ปัจจุบัน':''}</option>`).join('')}</select>
+        <button data-t="1" ${termIndex(state.term)>=max?'disabled':''} title="เทอมถัดไป" aria-label="เทอมถัดไป">›</button>
+      </div>
+      <div class="chips">${PRESETS.map(([k,l])=>{
+        const on = k==='term' ? (state.preset==='term' && sameTerm(state.term,cur)) : state.preset===k;
+        return `<button class="chip ${on?'on':''}" data-p="${k}">${k==='year'? l+' '+(state.term.y+543) : l}</button>`;
+      }).join('')}</div>
+      <span class="range"><input type="date" data-r="from" value="${state.from}" aria-label="ตั้งแต่วันที่"><span class="muted small">ถึง</span><input type="date" data-r="to" value="${state.to}" aria-label="ถึงวันที่"></span>`;
+    if(!termMode) $('[data-tsel]', el).style.opacity = '.55';
+  };
+  const toTerm = t=>{ state.term = t; if(state.preset!=='term' && state.preset!=='year') state.preset = 'term'; applyPreset(state); draw(); onChange(); };
+  el.addEventListener('click', e=>{
+    const t = e.target.closest('[data-t]');
+    if(t){ if(!t.disabled) toTerm(termShift(state.term, +t.dataset.t)); return; }
+    const b = e.target.closest('[data-p]'); if(!b) return;
+    state.preset = b.dataset.p;
+    if(state.preset==='term') state.term = currentTerm();
+    applyPreset(state); draw(); onChange();
+  });
+  el.addEventListener('change', e=>{
+    const s = e.target.closest('[data-tsel]');
+    if(s){ toTerm(termFromIndex(+s.value)); return; }
+    const i = e.target.closest('[data-r]'); if(!i) return;
+    state[i.dataset.r] = i.value; state.preset = 'custom';
+    if(state.from && state.to && state.from > state.to){ const x = state.from; state.from = state.to; state.to = x; }
+    if(state.from) state.term = termOfISO(state.from) || state.term;
+    draw(); onChange();
+  });
+  if(state.preset!=='custom') applyPreset(state);
+  draw();
+  state.redraw = draw;
+}
+function rangeLabel(s){
+  if(s.preset==='term' && s.term) return termLabel(s.term) + ' · ' + termMonths(s.term) + (sameTerm(s.term, currentTerm()) ? ' (เทอมปัจจุบัน)' : '');
+  if(s.preset==='year' && s.term) return 'ปีการศึกษา ' + (s.term.y+543) + ' · ทั้ง 4 เทอม';
+  if(!s.from && !s.to) return 'แสดงข้อมูลทั้งหมด';
+  if(s.from && s.to) return s.from===s.to ? ('วันที่ '+fmtDate(s.from,true)) : (fmtDate(s.from,true)+' – '+fmtDate(s.to,true));
+  return s.from ? ('ตั้งแต่ '+fmtDate(s.from,true)) : ('ถึง '+fmtDate(s.to,true));
+}
+const inRange = (t, s) => { if(!s.from && !s.to) return true; if(!t.date) return false; return (!s.from || t.date>=s.from) && (!s.to || t.date<=s.to); };
+function rangeSuffix(s){
+  if(s.preset==='term' && s.term) return 'term'+s.term.q+'-'+(s.term.y+543);
+  if(s.preset==='year' && s.term) return 'year'+(s.term.y+543);
+  if(!s.from && !s.to) return 'all-'+todayISO();
+  return (s.from||'start') + (s.to && s.to!==s.from ? '_to_'+(s.to) : '');
+}
+/* Month tiles for the selected term (or the 4 terms when a whole year is shown) */
+function renderTermStrip(sel, state, txs){
+  const el = $(sel); if(!el) return;
+  if(state.preset==='term' && state.term){
+    const nowKey = todayISO().slice(0,7);
+    const sums = {}; txs.forEach(t=>{ const k = String(t.date).slice(0,7); sums[k] = sums[k]||{n:0,c:0}; sums[k].n += t.total; sums[k].c++; });
+    el.innerHTML = termMonthList(state.term).map(m=>{
+      const s = sums[m.key]||{n:0,c:0};
+      return `<div class="mo ${m.key===nowKey?'now':''}"><div class="l">${esc(m.label)} ${state.term.y+543}${m.key===nowKey?' · เดือนนี้':''}</div><div class="v num">${fmt(s.n)}</div><div class="s">${s.c} บิล</div></div>`;
+    }).join('');
+    el.style.display = '';
+  }else if(state.preset==='year' && state.term){
+    const cur = currentTerm();
+    const sums = {}; txs.forEach(t=>{ const q = termOfISO(t.date); if(!q) return; sums[q.q] = sums[q.q]||{n:0,c:0}; sums[q.q].n += t.total; sums[q.q].c++; });
+    el.innerHTML = [1,2,3,4].map(q=>{
+      const s = sums[q]||{n:0,c:0}, t = {y:state.term.y, q};
+      return `<div class="mo ${sameTerm(t,cur)?'now':''}"><div class="l">${termLabel(t)}${sameTerm(t,cur)?' · ปัจจุบัน':''}</div><div class="v num">${fmt(s.n)}</div><div class="s">${s.c} บิล · ${esc(termMonths(t))}</div></div>`;
+    }).join('');
+    el.style.display = '';
+  }else{ el.innerHTML = ''; el.style.display = 'none'; }
+}
+
+/* Pager */
+function renderPager(el, page, pages, go){
+  if(pages<=1){ el.innerHTML=''; return; }
+  const set = new Set([1,2,pages-1,pages,page-1,page,page+1]);
+  const list = [...set].filter(p=>p>=1&&p<=pages).sort((a,b)=>a-b);
+  let html = `<button data-pg="${page-1}" ${page<=1?'disabled':''} aria-label="ก่อนหน้า">‹</button>`, prev=0;
+  list.forEach(p=>{ if(prev && p-prev>1) html += '<span>…</span>'; html += `<button data-pg="${p}" class="${p===page?'on':''}">${p}</button>`; prev=p; });
+  html += `<button data-pg="${page+1}" ${page>=pages?'disabled':''} aria-label="ถัดไป">›</button>`;
+  el.innerHTML = html;
+  el.onclick = e=>{ const b = e.target.closest('[data-pg]'); if(b && !b.disabled) go(+b.dataset.pg); };
+}
+function paginate(arr, page, size){
+  const pages = Math.max(1, Math.ceil(arr.length/size));
+  const p = Math.min(Math.max(1,page), pages);
+  return {page:p, pages, rows:arr.slice((p-1)*size, p*size)};
+}
+
+/* =====================================================================
+   POS
+   ===================================================================== */
+let cart = [];
+let cartSeq = 1;
+let posCat = null;
+let discType = 'amount';
+let payMethod = '';
+let stuStatus = '';          // '', 'new', 'renew'
+let stuStatusAuto = true;    // true while the system is choosing it from history
+let autoFilled = {nickname:false, phone:false};
+
+function posCategories(){
+  const cats = [];
+  settings.products.forEach(p=>{ if(p.active!==false && p.category && !cats.includes(p.category)) cats.push(p.category); });
+  return [...cats, CAT_DIFF, CAT_OTHER];
+}
+function renderCatTabs(){
+  const cats = posCategories();
+  if(!cats.includes(posCat)) posCat = cats[0];
+  $('#catTabs').innerHTML = cats.map(c=>`<button data-cat="${esc(c)}" class="${c===posCat?'on':''}">${esc(c)}</button>`).join('');
+  renderCatBody();
+}
+function cartQtyByCode(code){ return cart.filter(c=>c.code===code).reduce((s,c)=>s+c.qty,0); }
+function renderCatBody(){
+  const body = $('#catBody');
+  if(posCat===CAT_DIFF){
+    body.innerHTML = `
+      <p class="help" style="margin-top:0">ใช้เมื่อนักเรียนเลื่อนจากคลาส 30 นาทีขึ้นคลาส 45 นาที คิดครั้งละ <b>${fmt(settings.diffPerSession)}</b></p>
+      <div class="grid g3">
+        <div><label class="f" for="diffTimes">จำนวนครั้ง</label><input type="number" id="diffTimes" min="1" step="1" placeholder="เช่น 3"></div>
+        <div><label class="f">ราคา</label><div class="calc-out num" id="diffCalc">฿0</div></div>
+        <div><label class="f" for="diffNote">หมายเหตุ</label><input type="text" id="diffNote" placeholder="ไม่บังคับ"></div>
+      </div>
+      <button class="btn btn-primary" id="btnAddDiff" style="margin-top:12px">เพิ่มลงบิล</button>`;
+    return;
+  }
+  if(posCat===CAT_OTHER){
+    body.innerHTML = `
+      <div class="grid g2">
+        <div><label class="f" for="otherNote">รายละเอียด</label><input type="text" id="otherNote" placeholder="เช่น ค่าหมวกว่ายน้ำ"></div>
+        <div><label class="f" for="otherPrice">ราคา (บาท)</label><input type="number" id="otherPrice" min="0" step="any" placeholder="0"></div>
+      </div>
+      <button class="btn btn-primary" id="btnAddOther" style="margin-top:12px">เพิ่มลงบิล</button>`;
+    return;
+  }
+  const items = settings.products.filter(p=>p.active!==false && p.category===posCat);
+  const groups = [];
+  items.forEach(p=>{ const g = p.group||''; if(!groups.includes(g)) groups.push(g); });
+  body.innerHTML = groups.map(g=>{
+    const tiles = items.filter(p=>(p.group||'')===g).map(p=>{
+      const n = cartQtyByCode(p.code);
+      return `<button class="tile" data-add="${esc(p.code)}">
+        ${n?`<span class="cnt">${n}</span>`:''}
+        <span class="tl">${esc(p.label||p.name)}</span>
+        <span class="tp num">${fmt(p.price)} <small>/${esc(p.unit||'รายการ')}</small></span>
+      </button>`;
+    }).join('');
+    const showTitle = groups.length>1 || (g && g!==posCat);
+    return `<div class="grp">${showTitle?`<h3>${esc(g)}</h3>`:''}<div class="tiles">${tiles}</div></div>`;
+  }).join('') || '<div class="empty">ยังไม่มีสินค้าในหมวดนี้ — เพิ่มได้ที่ ตั้งค่า › สินค้าและราคา</div>';
+}
+function addProduct(code, tileEl){
+  const p = productByCode(code); if(!p) return;
+  const ex = cart.find(c=>c.code===code && !c.note);
+  if(ex){ ex.qty += 1; ex.lineTotal = r2(ex.qty*ex.unitPrice); }
+  else cart.push({uid:cartSeq++, category:p.category, code:p.code, name:p.name, qty:1, unitPrice:Number(p.price)||0, lineTotal:Number(p.price)||0, note:'', unit:p.unit||'รายการ'});
+  renderCart(); renderCatBody();
+  const t = $(`.tile[data-add="${CSS.escape(code)}"]`);
+  if(t){ t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }
+}
+function addDiff(){
+  const times = parseInt($('#diffTimes').value,10);
+  if(!times || times<1){ toast('กรุณาใส่จำนวนครั้ง','error'); $('#diffTimes').focus(); return; }
+  const per = Number(settings.diffPerSession)||0;
+  cart.push({uid:cartSeq++, category:CAT_DIFF, code:'DIFF', name:'ชำระส่วนต่าง', qty:times, unitPrice:per, lineTotal:r2(times*per), note:$('#diffNote').value.trim(), unit:'ครั้ง'});
+  $('#diffTimes').value=''; $('#diffNote').value=''; $('#diffCalc').textContent = fmt(0);
+  renderCart(); toast('เพิ่มชำระส่วนต่าง '+times+' ครั้ง แล้ว');
+}
+function addOther(){
+  const price = parseFloat($('#otherPrice').value); const note = $('#otherNote').value.trim();
+  if(!(price>0)){ toast('กรุณาใส่ราคา','error'); $('#otherPrice').focus(); return; }
+  cart.push({uid:cartSeq++, category:CAT_OTHER, code:'OTHER', name: note ? ('ชำระอื่นๆ - '+note) : 'ชำระอื่นๆ', qty:1, unitPrice:r2(price), lineTotal:r2(price), note, unit:'รายการ'});
+  $('#otherPrice').value=''; $('#otherNote').value='';
+  renderCart(); toast('เพิ่มรายการชำระอื่นๆ แล้ว');
+}
+function setLineQty(uid, q){
+  const c = cart.find(x=>x.uid===uid); if(!c) return;
+  q = Math.max(1, Math.floor(Number(q)||1));
+  c.qty = q; c.lineTotal = r2(q*c.unitPrice);
+  renderCart(); if(c.code) renderCatBody();
+}
+function removeLine(uid){ cart = cart.filter(c=>c.uid!==uid); renderCart(); renderCatBody(); }
+
+function renderCart(){
+  const box = $('#cart');
+  if(!cart.length){ box.innerHTML = '<div class="cart-empty">กดเลือกรายการทางซ้ายเพื่อเพิ่มลงบิล</div>'; }
+  else box.innerHTML = cart.map(c=>`
+    <div class="line">
+      <div class="line-top"><b>${esc(displayItemName(c))}</b><span class="amt num">${fmt(c.lineTotal)}</span></div>
+      <div class="line-bot">
+        <small class="num">${fmt(c.unitPrice)} / ${esc(c.unit)}${c.note && c.code!=='OTHER' ? ' — '+esc(c.note) : ''}</small>
+        <span class="row" style="gap:4px">
+          <span class="qty"><button data-q="-1" data-uid="${c.uid}" aria-label="ลด">−</button><input type="number" min="1" value="${c.qty}" data-qin="${c.uid}" aria-label="จำนวน"><button data-q="1" data-uid="${c.uid}" aria-label="เพิ่ม">+</button></span>
+          <button class="icon-btn" data-rm="${c.uid}" aria-label="ลบรายการ" title="ลบ">✕</button>
+        </span>
+      </div>
+    </div>`).join('');
+  updateTotals();
+  prefillEnrollNums();
+  const bar = $('#mCartBar'); bar.classList.toggle('show', cart.length>0 && currentView==='pos');
+  $('#mCartCount').textContent = cart.reduce((s,c)=>s+(c.code==='DIFF'?1:c.qty),0) + ' รายการในบิล';
+  $('#mCartTotal').textContent = fmt(calcTotals().total);
+}
+function displayItemName(it){
+  if(it.code==='DIFF' || it.category===CAT_DIFF){ return /\(\d+ ครั้ง\)/.test(it.name) ? it.name : 'ชำระส่วนต่าง ('+it.qty+' ครั้ง)'; }
+  return it.name;
+}
+function getDiscName(){
+  const v = $('#discName').value;
+  if(v==='__other') return $('#discNameOther').value.trim();
+  return v;
+}
+function calcTotals(){
+  const subtotal = r2(cart.reduce((s,c)=>s+c.lineTotal,0));
+  let dval = Math.max(0, parseFloat($('#discValue').value)||0);
+  if(discType==='percent') dval = Math.min(dval,100);
+  let da = discType==='percent' ? r2(subtotal*dval/100) : r2(dval);
+  da = Math.min(da, subtotal);
+  return {subtotal, discountAmount:da, total:r2(subtotal-da), dtype:discType, dval, dname:getDiscName()};
+}
+function updateTotals(){
+  const t = calcTotals();
+  $('#sumSub').textContent = fmt(t.subtotal);
+  $('#sumDiscLbl').textContent = t.dname ? 'ส่วนลด ('+t.dname+')' : 'ส่วนลด';
+  $('#sumDisc').textContent = t.discountAmount ? '−'+fmt(t.discountAmount) : fmt(0);
+  $('#sumTotal').textContent = fmt(t.total);
+  $('#sumText').textContent = t.total ? '('+bahtText(t.total)+')' : '';
+  return t;
+}
+function renderDiscSelect(){
+  const cur = $('#discName').value;
+  $('#discName').innerHTML = `<option value="">— เลือกชื่อส่วนลด —</option>` +
+    settings.discounts.map(d=>`<option value="${esc(d.name)}">${esc(d.name)}${d.value!==''&&d.value!=null ? ' — '+(d.type==='percent'? d.value+'%' : fmt(d.value)) : ''}</option>`).join('') +
+    `<option value="__other">อื่นๆ (พิมพ์เอง)</option>`;
+  if([...$('#discName').options].some(o=>o.value===cur)) $('#discName').value = cur;
+}
+function setDiscType(t){ discType = t; $$('#discTypeSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===t)); updateTotals(); }
+function renderPayGrid(){
+  $('#payGrid').innerHTML = settings.payments.map(p=>`<button data-pay="${esc(p.name)}" class="${p.name===payMethod?'on':''}">${esc(p.name)}</button>`).join('');
+}
+function renderReceiverSelect(){
+  const cur = $('#receiver').value || LS.get(K.lastRecv,'');
+  $('#receiver').innerHTML = `<option value="">เลือกผู้รับเงิน</option>` + settings.staff.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  if(settings.staff.includes(cur)) $('#receiver').value = cur;
+}
+function updateRcptMeta(){
+  const d = $('#saleDate').value;
+  $('#rcptMeta').textContent = d ? ('บิลถัดไป ' + nextBillNo(d) + '  •  ' + fmtDate(d,true)) : 'เลือกวันที่ขาย';
+}
+
+/* Student code + lookup */
+function codePrefix(){ return settings.codePrefix || ''; }
+function currentCode(){
+  let s = $('#codeSuffix').value.trim();
+  const p = codePrefix();
+  if(p && s.toUpperCase().startsWith(p.toUpperCase())) s = s.slice(p.length);
+  return s ? p + s : '';
+}
+function studentHistory(code){
+  return transactions.filter(t=>isVisible(t) && t.studentCode===code).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function setStuStatus(v, auto){
+  stuStatus = v; stuStatusAuto = !!auto;
+  $$('#stuStatusSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  $('#statusAutoHint').textContent = auto && v ? 'เลือกให้อัตโนมัติจากประวัติ — เปลี่ยนได้' : '';
+}
+const doLookup = debounce(()=>{
+  const code = currentCode(); const box = $('#lookup');
+  if(!code || code===codePrefix()){ box.className='lookup'; box.innerHTML=''; if(stuStatusAuto) setStuStatus('',true); return; }
+  const hist = studentHistory(code);
+  if(hist.length){
+    const last = hist[0];
+    const act = hist.filter(isActive);
+    const total = act.reduce((s,t)=>s+t.total,0);
+    box.className = 'lookup show known';
+    box.innerHTML = `นักเรียนเดิม <b>${esc(last.nickname||'')}</b> — ${act.length} บิล รวม ${fmt(total)} · ล่าสุด ${fmtDate(last.date)}: ${esc(last.items.map(i=>displayItemName(i)).join(', '))} <a href="#" data-stu="${esc(code)}" style="color:inherit;font-weight:600">ดูประวัติ</a>`;
+    const nn = $('#nickname'), ph = $('#phone');
+    if(!nn.value.trim() || autoFilled.nickname){ nn.value = last.nickname||''; autoFilled.nickname = true; }
+    const lastPhone = (hist.find(t=>t.phone)||{}).phone || '';
+    if(!ph.value.trim() || autoFilled.phone){ ph.value = lastPhone; autoFilled.phone = !!lastPhone; }
+    if(stuStatusAuto) setStuStatus('renew', true);
+  }else{
+    box.className = 'lookup show new';
+    box.innerHTML = `รหัส <b>${esc(code)}</b> ยังไม่มีประวัติในระบบ — ถือเป็นนักเรียนใหม่`;
+    if(autoFilled.nickname){ $('#nickname').value=''; autoFilled.nickname=false; }
+    if(autoFilled.phone){ $('#phone').value=''; autoFilled.phone=false; }
+    if(stuStatusAuto) setStuStatus('new', true);
+  }
+}, 220);
+
+/* Enrollment */
+function renderEnrollNums(){
+  const type = $('#enrollType').value; const box = $('#enrollNums');
+  const old = $$('input[data-en]', box).map(i=>i.value);
+  let html = '';
+  if(type==='full') html = `<div><label class="f">จำนวนครั้ง</label><input type="number" value="12" readonly></div>`;
+  else if(type==='partial_lt7') html = `<div><label class="f" for="en1">จำนวนครั้ง (1–6)</label><input type="number" id="en1" data-en min="1" max="6"></div>`;
+  else if(type==='partial_gte7') html = `<div><label class="f" for="en1">จำนวนครั้ง (7 ขึ้นไป)</label><input type="number" id="en1" data-en min="7"></div>`;
+  else if(type.startsWith('combo')){ const n = +type.slice(5); for(let i=1;i<=n;i++) html += `<div><label class="f" for="en${i}">เทอมที่ ${i}</label><input type="number" id="en${i}" data-en min="0" placeholder="ครั้ง"></div>`; }
+  box.innerHTML = html;
+  $$('input[data-en]', box).forEach((i,idx)=>{ if(old[idx]) i.value = old[idx]; });
+  prefillEnrollNums();
+}
+function prefillEnrollNums(){
+  // Partial terms: suggest the number of per-session items in the bill if the field is still empty
+  const type = $('#enrollType').value;
+  if(type!=='partial_lt7' && type!=='partial_gte7') return;
+  const i = $('#en1'); if(!i || i.value) return;
+  const n = cart.filter(c=>c.unit==='ครั้ง' && c.category!==CAT_DIFF).reduce((s,c)=>s+c.qty,0);
+  if(n) i.placeholder = 'แนะนำ ' + n;
+}
+function getEnrollment(){
+  const type = $('#enrollType').value; if(!type) return null;
+  let numbers = [];
+  if(type==='full') numbers = [12];
+  else if(type.startsWith('partial')){ const i = $('#en1'); numbers = [parseInt(i && (i.value || (i.placeholder.match(/\d+/)||[])[0]),10)||0]; }
+  else numbers = $$('#enrollNums input[data-en]').map(i=>parseInt(i.value,10)||0);
+  return {type, label:ENROLL_LABELS[type], numbers};
+}
+function validateEnrollment(e){
+  if(!e) return '';
+  if(e.type==='partial_lt7' && !(e.numbers[0]>=1 && e.numbers[0]<=6)) return 'จำนวนครั้งของ "ไม่เต็มเทอม น้อยกว่า 7 ครั้ง" ต้องอยู่ระหว่าง 1–6';
+  if(e.type==='partial_gte7' && !(e.numbers[0]>=7)) return 'จำนวนครั้งของ "ไม่เต็มเทอม ตั้งแต่ 7 ครั้ง" ต้องเป็น 7 ขึ้นไป';
+  if(e.type.startsWith('combo') && e.numbers.every(n=>!n)) return 'กรุณาใส่จำนวนครั้งของแต่ละเทอมในการสมัครควบเทอม';
+  return '';
+}
+
+/* Sale */
+function needField(sel, msg){
+  toast(msg,'error');
+  const el = $(sel);
+  if(el){
+    el.classList.remove('need'); void el.offsetWidth; el.classList.add('need');
+    setTimeout(()=>el.classList.remove('need'), 1200);
+    el.scrollIntoView({behavior:'smooth', block:'center'});
+    if(el.matches('select,input,textarea')) setTimeout(()=>el.focus({preventScroll:true}), 260);
+  }
+  return false;
+}
+async function confirmSale(){
+  const btn = $('#btnConfirm');
+  if(btn.disabled) return;
+  if(!cart.length){ toast('ยังไม่มีรายการในบิล','error'); return; }
+  const date = $('#saleDate').value, code = currentCode(), nickname = $('#nickname').value.trim(), phone = $('#phone').value.trim();
+  const receiver = $('#receiver').value;
+  if(!isISO(date)) return needField('#saleDate','กรุณาเลือกวันที่ขาย');
+  if(!code || code===codePrefix()) return needField('#codeSuffix','กรุณากรอกรหัสนักเรียน');
+  if(!nickname) return needField('#nickname','กรุณากรอกชื่อเล่น');
+  if(!stuStatus){ return needField('#stuStatusSeg','กรุณาเลือกประเภทนักเรียน (สมัครใหม่ / ต่อคอร์ส)'); }
+  if(!$('#enrollType').value){ return needField('#enrollType','กรุณาเลือกรูปแบบการสมัคร'); }
+  const enrollment = getEnrollment();
+  const eErr = validateEnrollment(enrollment); if(eErr){ return needField('#enrollNums input', eErr); }
+  if(!payMethod){ return needField('#payGrid','กรุณาเลือกวิธีชำระเงิน'); }
+  if(!receiver){ return needField('#receiver','กรุณาเลือกผู้รับเงิน'); }
+  const t = calcTotals();
+  // a discount always has to say what it is
+  if(t.discountAmount>0 || t.dval>0){
+    if($('#discName').value==='') return needField('#discName','ใส่ส่วนลดแล้วต้องเลือกชื่อส่วนลดทุกครั้ง');
+    if(!t.dname) return needField('#discNameOther','กรุณาระบุชื่อส่วนลด');
+  }
+
+  const dup = transactions.find(x=>isActive(x) && x.date===date && x.studentCode===code && Math.abs(x.total - t.total)<0.005);
+  const dupHtml = dup ? `<p class="tag warn" style="display:block;white-space:normal;padding:8px 10px;border-radius:8px;margin:0 0 10px">มีบิล ${esc(billLabel(dup))} ของนักเรียนคนนี้ ยอดเท่ากันในวันเดียวกันแล้ว — ตรวจสอบว่าไม่ได้บันทึกซ้ำ</p>` : '';
+  const ok = await confirmBox('ยืนยันการขาย', `${dupHtml}
+    <dl class="kv"><dt>นักเรียน</dt><dd>${esc(code)} · ${esc(nickname)}</dd>
+    <dt>รายการ</dt><dd>${cart.map(c=>esc(displayItemName(c))+(c.qty>1&&c.code!=='DIFF'?' ×'+c.qty:'')).join('<br>')}</dd>
+    ${t.discountAmount?`<dt>ส่วนลด</dt><dd class="num">${fmt(t.discountAmount)}${t.dname?' ('+esc(t.dname)+')':''}</dd>`:''}
+    <dt>ชำระโดย</dt><dd>${esc(payMethod)}</dd></dl>
+    <div class="done-hero"><div class="tt num">${fmt(t.total)}</div><div class="small muted">${esc(bahtText(t.total))}</div></div>`, 'บันทึกการขาย');
+  if(!ok) return;
+
+  btn.disabled = true;
+  try{
+    // pull the latest bills first so the running bill number is as fresh as possible
+    if(cloudUrl) await Promise.race([syncNow(), new Promise(r=>setTimeout(r,4000))]);
+    const now = new Date().toISOString();
+    const tx = {
+      id: 'TX' + Date.now() + Math.random().toString(36).slice(2,5),
+      billNo: nextBillNo(date), date, createdAt: now, updatedAt: now,
+      studentCode: code, nickname, phone,
+      studentStatus: stuStatus ? {type:stuStatus, label: stuStatus==='new' ? 'นักเรียนสมัครใหม่' : 'นักเรียนต่อคอร์ส'} : null,
+      enrollment,
+      items: cart.map(c=>({category:c.category, code:c.code, name:displayItemName(c), qty:c.qty, unitPrice:c.unitPrice, lineTotal:c.lineTotal, note:c.note, unit:c.unit, sessions: c.code==='DIFF' ? c.qty : undefined})),
+      subtotal: t.subtotal, discountType: t.dtype, discountValue: t.dval, discountName: t.dname, discountAmount: t.discountAmount,
+      total: t.total, paymentMethod: payMethod, receiverName: receiver, note: $('#billNote').value.trim(),
+      reviewStatus: 'pending', status: 'ok'
+    };
+    transactions.push(tx);
+    commitTx([tx]);
+    LS.set(K.lastRecv, receiver);
+    resetSale();
+    renderAll();
+    showSaleDone(tx);
+  }finally{ btn.disabled = false; }
+}
+function showSaleDone(tx){
+  openModal({
+    title:'บันทึกการขายแล้ว',
+    body:`<div class="done-hero"><div class="ic">✓</div><div class="bn">${esc(billLabel(tx))}</div><div class="muted">${esc(tx.studentCode)} · ${esc(tx.nickname)}</div><div class="tt num">${fmt(tx.total)}</div><div class="small muted">${esc(tx.paymentMethod)} · รับเงินโดย ${esc(tx.receiverName)}</div></div>`,
+    actions:[
+      {label:'พิมพ์ใบเสร็จ', kind:'ghost', onClick:()=>printReceipt(tx.id)},
+      {label:'บันทึกใบเสร็จ (JPG)', kind:'ghost', onClick:()=>downloadReceipt(tx.id)},
+      {label:'ขายบิลถัดไป', kind:'primary', onClick:()=>{ closeModal(); $('#codeSuffix').focus(); }}
+    ]
+  });
+}
+function resetSale(){
+  cart = [];
+  ['codeSuffix','nickname','phone','discValue','discNameOther','billNote'].forEach(id=>$('#'+id).value='');
+  $('#discName').value=''; $('#discNameOther').style.display='none';
+  setDiscType('amount');
+  payMethod=''; renderPayGrid();
+  $('#enrollType').value=''; renderEnrollNums();
+  setStuStatus('', true);
+  autoFilled = {nickname:false, phone:false};
+  $('#lookup').className='lookup'; $('#lookup').innerHTML='';
+  renderCart(); renderCatBody(); updateRcptMeta();
+}
+async function clearSale(){
+  if(!cart.length && !$('#codeSuffix').value && !$('#nickname').value){ return; }
+  if(await confirmBox('ล้างบิลนี้?', '<p style="margin:0">รายการและข้อมูลลูกค้าในบิลที่กำลังทำจะถูกล้างทั้งหมด</p>', 'ล้างบิล', true)) resetSale();
+}
+function sellTo(code){
+  const last = studentHistory(code)[0];
+  switchView('pos'); resetSale();
+  const p = codePrefix();
+  $('#codeSuffix').value = p && code.startsWith(p) ? code.slice(p.length) : code;
+  if(last){ $('#nickname').value = last.nickname||''; $('#phone').value = (studentHistory(code).find(t=>t.phone)||{}).phone||''; }
+  autoFilled = {nickname:true, phone:true};
+  doLookup();
+}
+
+function wirePOS(){
+  $('#saleDate').value = todayISO();
+  $('#saleDate').addEventListener('change', updateRcptMeta);
+  $('#codeSuffix').addEventListener('input', doLookup);
+  $('#nickname').addEventListener('input', ()=>{ autoFilled.nickname = false; });
+  $('#phone').addEventListener('input', ()=>{ autoFilled.phone = false; });
+  $('#catTabs').addEventListener('click', e=>{ const b = e.target.closest('[data-cat]'); if(!b) return; posCat = b.dataset.cat; $$('#catTabs button').forEach(x=>x.classList.toggle('on', x===b)); renderCatBody(); });
+  $('#catBody').addEventListener('click', e=>{
+    const t = e.target.closest('[data-add]'); if(t) return addProduct(t.dataset.add, t);
+    if(e.target.closest('#btnAddDiff')) return addDiff();
+    if(e.target.closest('#btnAddOther')) return addOther();
+  });
+  $('#catBody').addEventListener('input', e=>{
+    if(e.target.id==='diffTimes'){ const n = parseInt(e.target.value,10)||0; $('#diffCalc').textContent = fmt(n*(Number(settings.diffPerSession)||0)); }
+  });
+  $('#catBody').addEventListener('keydown', e=>{
+    if(e.key!=='Enter') return;
+    if(e.target.closest('#diffTimes,#diffNote')){ e.preventDefault(); addDiff(); }
+    if(e.target.closest('#otherPrice,#otherNote')){ e.preventDefault(); addOther(); }
+  });
+  $('#cart').addEventListener('click', e=>{
+    const q = e.target.closest('[data-q]'); if(q){ const c = cart.find(x=>x.uid===+q.dataset.uid); if(c) setLineQty(c.uid, c.qty + (+q.dataset.q)); return; }
+    const rm = e.target.closest('[data-rm]'); if(rm) removeLine(+rm.dataset.rm);
+  });
+  $('#cart').addEventListener('change', e=>{ const i = e.target.closest('[data-qin]'); if(i) setLineQty(+i.dataset.qin, i.value); });
+  $('#stuStatusSeg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setStuStatus(b.dataset.v, false); });
+  $('#enrollType').addEventListener('change', renderEnrollNums);
+  $('#discTypeSeg').addEventListener('click', e=>{ const b = e.target.closest('button'); if(b) setDiscType(b.dataset.v); });
+  $('#discValue').addEventListener('input', updateTotals);
+  $('#discName').addEventListener('change', ()=>{
+    const v = $('#discName').value;
+    $('#discNameOther').style.display = v==='__other' ? 'block' : 'none';
+    const d = settings.discounts.find(x=>x.name===v);
+    if(d && d.value!=='' && d.value!=null){ setDiscType(d.type==='percent'?'percent':'amount'); $('#discValue').value = d.value; }
+    updateTotals();
+  });
+  $('#discNameOther').addEventListener('input', updateTotals);
+  $('#payGrid').addEventListener('click', e=>{ const b = e.target.closest('[data-pay]'); if(!b) return; payMethod = b.dataset.pay; renderPayGrid(); });
+  $('#btnConfirm').addEventListener('click', confirmSale);
+  $('#mCartGo').addEventListener('click', ()=>$('.rcpt-wrap').scrollIntoView({behavior:'smooth', block:'start'}));
+  $('#btnClearCart').addEventListener('click', clearSale);
+}
+
+/* =====================================================================
+   Navigation
+   ===================================================================== */
+let currentView = 'pos';
+let settingsUnlocked = false;
+async function switchView(v){
+  if(v==='settings' && !settingsUnlocked){
+    if(!(await requireManager('หน้าตั้งค่าใช้ได้เฉพาะผู้จัดการ'))) return;
+    settingsUnlocked = true;
+  }
+  currentView = v;
+  $$('.view').forEach(s=>s.classList.toggle('on', s.id==='view-'+v));
+  $$('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.view===v));
+  renderView(v);
+  $('#mCartBar').classList.toggle('show', v==='pos' && cart.length>0);
+  window.scrollTo({top:0});
+}
+function renderView(v){
+  if(v==='dash') renderDash();
+  else if(v==='list') renderList();
+  else if(v==='students') renderStudents();
+  else if(v==='settings') renderSettings();
+  else if(v==='pos'){ updateRcptMeta(); }
+}
+function renderAll(){
+  renderBadge(); updateRcptMeta();
+  if(currentView!=='pos' && currentView!=='settings') renderView(currentView);
+}
+function renderBadge(){
+  const n = transactions.filter(t=>isActive(t) && t.reviewStatus!=='done').length;
+  const b = $('#pendingBadge'); b.style.display = n ? '' : 'none'; b.textContent = n>99 ? '99+' : n;
+  b.title = n + ' บิลรอตรวจสอบ';
+}
+
+/* =====================================================================
+   Dashboard
+   ===================================================================== */
+const dashRange = {preset:'term', term:currentTerm(), from:'', to:''};
+let mxPage = 1;
+function payOrder(names){
+  const order = settings.payments.map(p=>p.name);
+  return [...order.filter(n=>names.has(n)), ...[...names].filter(n=>!order.includes(n)).sort()];
+}
+function exportScopeLabel(s){
+  if(s.preset==='term' && s.term) return termLabel(s.term);
+  if(s.preset==='year' && s.term) return 'ปี '+(s.term.y+543);
+  if(s.preset==='all') return 'ทั้งหมด';
+  return 'ช่วงที่เลือก';
+}
+function renderDash(){
+  $('#dashLabel').textContent = rangeLabel(dashRange);
+  $('#mxHint').textContent = 'แยกตามวิธีชำระเงิน ก่อนและหลังหักส่วนลด · Export ไฟล์ AC ได้ที่หน้ารายการขาย';
+  const txs = transactions.filter(t=>isActive(t) && inRange(t, dashRange));
+  const net = txs.reduce((s,t)=>s+t.total,0), gross = txs.reduce((s,t)=>s+t.subtotal,0), disc = txs.reduce((s,t)=>s+t.discountAmount,0);
+  const newCount = txs.filter(t=>t.studentStatus && t.studentStatus.type==='new').length;
+  const renewCount = txs.filter(t=>t.studentStatus && t.studentStatus.type==='renew').length;
+  const students = new Set(txs.map(t=>t.studentCode)).size;
+  const pending = transactions.filter(t=>isActive(t) && t.reviewStatus!=='done').length;
+  const voids = transactions.filter(t=>!t.deleted && t.status==='void' && inRange(t,dashRange)).length;
+  renderTermStrip('#dashStrip', dashRange, txs);
+  // compare with the same length of time one term earlier
+  let cmp = '';
+  if(dashRange.preset==='term' && dashRange.term){
+    const prev = termShift(dashRange.term,-1), pr = {from:termRange(prev)[0], to:termRange(prev)[1]};
+    const pNet = transactions.filter(t=>isActive(t) && inRange(t,pr)).reduce((s,t)=>s+t.total,0);
+    if(pNet) cmp = ' · ' + (net>=pNet?'▲ ':'▼ ') + Math.abs((net-pNet)/pNet*100).toFixed(1) + '% จาก ' + termLabel(prev);
+    else if(net) cmp = ' · ' + termLabel(prev) + ' ไม่มียอดขาย';
+  }
+  $('#kpis').innerHTML = `
+    <div class="kpi hero"><div class="l">ยอดสุทธิ${dashRange.preset==='term'&&dashRange.term?' · '+esc(termLabel(dashRange.term)):''}</div><div class="v num">${fmt(net)}</div><div class="s num">ก่อนหักส่วนลด ${fmt(gross)}${esc(cmp)}</div></div>
+    <div class="kpi"><div class="l">จำนวนบิล</div><div class="v num">${fmtN(txs.length)}</div><div class="s">${students} นักเรียน${voids?` · ยกเลิก ${voids}`:''}</div></div>
+    <div class="kpi"><div class="l">ส่วนลดรวม</div><div class="v num">${fmt(disc)}</div><div class="s">${gross? (disc/gross*100).toFixed(1)+'% ของยอดขาย':'—'}</div></div>
+    <div class="kpi"><div class="l">สมัครใหม่ / ต่อคอร์ส</div><div class="v num">${newCount} / ${renewCount}</div><div class="s">นับจากบิลที่ระบุประเภท</div></div>
+    <div class="kpi"><div class="l">รอตรวจสอบ</div><div class="v num">${pending}</div><div class="s">ทุกช่วงเวลา</div></div>`;
+
+  renderChart(txs);
+
+  // payments
+  const byPay = {}; txs.forEach(t=>{ const k = t.paymentMethod||'ไม่ระบุ'; byPay[k] = (byPay[k]||0) + t.total; });
+  renderBars('#barsPay', Object.entries(byPay).sort((a,b)=>b[1]-a[1]));
+  const byCat = {}; txs.forEach(t=>t.items.forEach(i=>{ const k = i.category||'อื่นๆ'; byCat[k] = (byCat[k]||0) + i.lineTotal; }));
+  renderBars('#barsCat', Object.entries(byCat).sort((a,b)=>b[1]-a[1]));
+
+  renderTermBars();
+  renderMatrix(txs);
+}
+function renderTermBars(){
+  const last = Math.max(termIndex(currentTerm()), termIndex(dashRange.term||currentTerm()));
+  const idx = []; for(let i=last-7;i<=last;i++) idx.push(i);
+  const sums = new Map(idx.map(i=>[i,0]));
+  transactions.forEach(t=>{ if(!isActive(t)) return; const q = termOfISO(t.date); if(!q) return; const i = termIndex(q); if(sums.has(i)) sums.set(i, sums.get(i)+t.total); });
+  const max = Math.max(1, ...sums.values());
+  const selIdx = dashRange.preset==='term' && dashRange.term ? termIndex(dashRange.term) : -1;
+  $('#barsTerm').innerHTML = idx.map(i=>{
+    const t = termFromIndex(i), v = sums.get(i);
+    return `<div class="br click ${i===selIdx?'on':''}" data-term="${i}" title="${esc(termLabel(t)+' ('+termMonths(t)+')')}"><span>${esc(termLabel(t))}</span><div class="tr"><div class="fl" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="vv num">${fmt(v)}</span></div>`;
+  }).join('');
+}
+function renderBars(sel, entries){
+  const max = Math.max(1, ...entries.map(e=>e[1]));
+  $(sel).innerHTML = entries.length ? entries.map(([k,v])=>`<div class="br"><span>${esc(k)}</span><div class="tr"><div class="fl" style="width:${(v/max*100).toFixed(1)}%"></div></div><span class="vv num">${fmt(v)}</span></div>`).join('') : '<div class="empty">ยังไม่มีการขายในช่วงนี้</div>';
+}
+function renderChart(txs){
+  const el = $('#chart');
+  if(!txs.length){ el.innerHTML = '<div class="empty">ยังไม่มีการขายในช่วงนี้</div>'; $('#chartTitle').textContent='ยอดสุทธิรายวัน'; return; }
+  const dates = txs.map(t=>t.date).filter(isISO).sort();
+  const from = dashRange.from || dates[0], to = dashRange.to || dates[dates.length-1];
+  const days = Math.round((parseISO(to)-parseISO(from))/864e5)+1;
+  const monthly = days > 100;   // a term is ~92 days, so a term still charts day by day
+  const buckets = new Map();
+  if(monthly){
+    const a = parseISO(from); a.setDate(1); const b = parseISO(to);
+    while(a<=b){ buckets.set(isoOf(a).slice(0,7), 0); a.setMonth(a.getMonth()+1); }
+    txs.forEach(t=>{ const k = String(t.date).slice(0,7); if(buckets.has(k)) buckets.set(k, buckets.get(k)+t.total); });
+  }else{
+    const a = parseISO(from), b = parseISO(to);
+    while(a<=b){ buckets.set(isoOf(a), 0); a.setDate(a.getDate()+1); }
+    txs.forEach(t=>{ if(buckets.has(t.date)) buckets.set(t.date, buckets.get(t.date)+t.total); });
+  }
+  $('#chartTitle').textContent = monthly ? 'ยอดสุทธิรายเดือน' : 'ยอดสุทธิรายวัน';
+  const entries = [...buckets.entries()];
+  const max = Math.max(1, ...entries.map(e=>e[1]));
+  const every = Math.ceil(entries.length/16);
+  const lbl = k => monthly ? parseISO(k+'-01').toLocaleDateString('th-TH',{month:'short',year:'2-digit'}) : String(+k.slice(8));
+  const tip = (k,v) => (monthly ? parseISO(k+'-01').toLocaleDateString('th-TH',{month:'long',year:'numeric'}) : fmtDate(k,true)) + ': ' + fmt(v);
+  el.innerHTML = `<div class="chart">${entries.map(([k,v])=>`<div class="c" title="${esc(tip(k,v))}"><div class="b" style="height:${(v/max*100).toFixed(1)}%"></div></div>`).join('')}</div>
+    <div class="chart-x">${entries.map(([k],i)=>`<span>${i%every===0?esc(lbl(k)):''}</span>`).join('')}</div>`;
+}
+function renderMatrix(txs){
+  const table = $('#mxTable');
+  if(!txs.length){ table.innerHTML=''; $('#mxEmpty').style.display='block'; $('#mxPager').innerHTML=''; return; }
+  $('#mxEmpty').style.display='none';
+  const pays = payOrder(new Set(txs.map(t=>t.paymentMethod||'ไม่ระบุ')));
+  const m = {}; txs.forEach(t=>{ const d = t.date||'-', p = t.paymentMethod||'ไม่ระบุ'; m[d] = m[d]||{}; m[d][p] = m[d][p]||{g:0,n:0}; m[d][p].g += t.subtotal; m[d][p].n += t.total; });
+  const dates = Object.keys(m).sort((a,b)=>b.localeCompare(a));
+  const pg = paginate(dates, mxPage, 20); mxPage = pg.page;
+  let h = `<thead><tr><th rowspan="2" class="d">วันที่</th>${pays.map(p=>`<th colspan="2">${esc(p)}</th>`).join('')}<th colspan="2">รวม</th></tr><tr>${pays.map(()=>'<th>ก่อนลด</th><th>หลังลด</th>').join('')}<th>ก่อนลด</th><th>หลังลด</th></tr></thead><tbody>`;
+  pg.rows.forEach(d=>{
+    let rg=0, rn=0;
+    h += `<tr><td>${esc(fmtDate(d))}</td>` + pays.map(p=>{ const c = m[d][p]; if(!c) return '<td>-</td><td class="net">-</td>'; rg+=c.g; rn+=c.n; return `<td>${fmtN(c.g)}</td><td class="net">${fmtN(c.n)}</td>`; }).join('') + `<td class="tot">${fmtN(rg)}</td><td class="tot">${fmtN(rn)}</td></tr>`;
+  });
+  const colG = p => txs.filter(t=>(t.paymentMethod||'ไม่ระบุ')===p).reduce((s,t)=>s+t.subtotal,0);
+  const colN = p => txs.filter(t=>(t.paymentMethod||'ไม่ระบุ')===p).reduce((s,t)=>s+t.total,0);
+  h += `</tbody><tfoot><tr><td>รวมทั้งช่วง</td>${pays.map(p=>`<td>${fmtN(colG(p))}</td><td>${fmtN(colN(p))}</td>`).join('')}<td>${fmtN(txs.reduce((s,t)=>s+t.subtotal,0))}</td><td>${fmtN(txs.reduce((s,t)=>s+t.total,0))}</td></tr></tfoot>`;
+  table.innerHTML = h;
+  renderPager($('#mxPager'), pg.page, pg.pages, p=>{ mxPage=p; renderDash(); });
+}
+
+/* =====================================================================
+   Sales list
+   ===================================================================== */
+const listRange = {preset:'term', term:currentTerm(), from:'', to:''};
+let txPage = 1, tallyPage = 1;
+function listFiltered(){
+  const q = $('#listSearch').value.trim().toLowerCase();
+  const pay = $('#listPay').value, st = $('#listStatus').value;
+  return transactions.filter(t=>{
+    if(!isVisible(t) || !inRange(t, listRange)) return false;
+    if(pay && t.paymentMethod!==pay) return false;
+    if(st==='void' && t.status!=='void') return false;
+    if(st==='pending' && (t.status==='void' || t.reviewStatus==='done')) return false;
+    if(st==='done' && (t.status==='void' || t.reviewStatus!=='done')) return false;
+    if(st==='dup' && !t.duplicate) return false;
+    if(q){ const hay = [t.studentCode,t.nickname,t.billNo,t.id,t.phone,t.receiverName].join(' ').toLowerCase(); if(!hay.includes(q)) return false; }
+    return true;
+  }).sort((a,b)=>(b.date||'').localeCompare(a.date||'') || String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function tallyOf(txs){
+  const m = {};
+  txs.filter(isActive).forEach(t=>t.items.forEach(i=>{
+    const key = (i.code==='DIFF' || i.category===CAT_DIFF) ? 'ชำระส่วนต่าง (นับเป็นครั้ง)' : i.name;
+    m[key] = m[key] || {qty:0,total:0,category:i.category};
+    m[key].qty += i.qty; m[key].total += i.lineTotal;
+  }));
+  return Object.entries(m).sort((a,b)=>b[1].total-a[1].total);
+}
+function renderPayFilterOptions(){
+  const cur = $('#listPay').value;
+  const names = payOrder(new Set([...settings.payments.map(p=>p.name), ...transactions.map(t=>t.paymentMethod).filter(Boolean)]));
+  $('#listPay').innerHTML = '<option value="">ทุกวิธีชำระ</option>' + names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');
+  $('#listPay').value = names.includes(cur) ? cur : '';
+}
+function statusTag(t){
+  if(t.status==='void') return '<span class="tag bad">ยกเลิก</span>';
+  return t.reviewStatus==='done' ? '<span class="tag ok">ตรวจแล้ว</span>' : '<span class="tag warn">รอตรวจ</span>';
+}
+function renderList(){
+  $('#listLabel').textContent = rangeLabel(listRange);
+  $('#btnExportAC').textContent = '⬇ Export ไฟล์ AC — ' + exportScopeLabel(listRange);
+  renderPayFilterOptions();
+  const all = listFiltered();
+  const act = all.filter(isActive);
+  renderTermStrip('#listStrip', listRange, act);
+
+  const pay = {}; act.forEach(t=>{ const k=t.paymentMethod||'ไม่ระบุ'; pay[k]=pay[k]||{c:0,s:0}; pay[k].c++; pay[k].s+=t.total; });
+  $('#paySumBody').innerHTML = payOrder(new Set(Object.keys(pay))).map(k=>`<tr><td>${esc(k)}</td><td class="r">${pay[k].c}</td><td class="r">${fmt(pay[k].s)}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">ยังไม่มีข้อมูล</td></tr>';
+  $('#paySumCount').textContent = act.length;
+  $('#paySumTotal').textContent = fmt(act.reduce((s,t)=>s+t.total,0));
+
+  const tally = tallyOf(all);
+  const tp = paginate(tally, tallyPage, 8); tallyPage = tp.page;
+  $('#tallyEmpty').style.display = tally.length ? 'none' : 'block';
+  $('#tallyBody').innerHTML = tp.rows.map(([n,d])=>`<tr><td>${esc(n)} <span class="tag" style="margin-left:4px">${esc(d.category||'')}</span></td><td class="r">${fmtN(d.qty)}</td><td class="r">${fmt(d.total)}</td></tr>`).join('');
+  renderPager($('#tallyPager'), tp.page, tp.pages, p=>{ tallyPage=p; renderList(); });
+
+  const pg = paginate(all, txPage, 20); txPage = pg.page;
+  $('#txEmpty').style.display = all.length ? 'none' : 'block';
+  $('#txBody').innerHTML = pg.rows.map(t=>`
+    <tr class="click ${t.status==='void'?'void':''}" data-tx="${esc(t.id)}" tabindex="0">
+      <td>${esc(fmtDate(t.date))}</td>
+      <td>${esc(billLabel(t))}${t.duplicate?' <span class="tag bad" title="ข้อมูลตรงกับรายการที่มีอยู่แล้ว">ซ้ำ</span>':''}${t.imported?' <span class="tag" title="นำเข้าจากไฟล์">นำเข้า</span>':''}</td>
+      <td><b>${esc(t.studentCode)}</b> ${esc(t.nickname)}</td>
+      <td class="items-cell" title="${esc(t.items.map(i=>displayItemName(i)).join(', '))}">${esc(t.items.map(i=>displayItemName(i)+(i.qty>1 && i.code!=='DIFF'?' ×'+i.qty:'')).join(', '))}</td>
+      <td>${esc(t.paymentMethod||'-')}</td>
+      <td>${esc(t.receiverName||'-')}</td>
+      <td class="r">${t.discountAmount?fmt(t.discountAmount):'-'}</td>
+      <td class="r amt"><b>${fmt(t.total)}</b></td>
+      <td>${statusTag(t)}</td>
+    </tr>`).join('');
+  renderPager($('#txPager'), pg.page, pg.pages, p=>{ txPage=p; renderList(); });
+}
+
+/* Bill detail */
+function showTx(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return;
+  const e = t.enrollment;
+  const enrollTxt = e ? esc(e.label) + (e.numbers && e.numbers.length ? ' — ' + (e.type && e.type.startsWith('combo') ? e.numbers.map((n,i)=>`เทอม ${i+1}: ${n} ครั้ง`).join(', ') : e.numbers[0]+' ครั้ง') : '') : '-';
+  const actions = [
+    {label:'พิมพ์', kind:'ghost', onClick:()=>printReceipt(t.id)},
+    {label:'ใบเสร็จ JPG', kind:'ghost', onClick:()=>downloadReceipt(t.id)}
+  ];
+  if(t.status==='void') actions.unshift({label:'ลบถาวร', kind:'danger', onClick:()=>deleteTx(t.id)});
+  else{
+    actions.unshift({label:'ยกเลิกบิล', kind:'danger', onClick:()=>voidTx(t.id)});
+    actions.push({label: t.reviewStatus==='done' ? 'กลับเป็นรอตรวจ' : 'ตรวจสอบแล้ว ✓', kind:'primary', onClick:()=>toggleReview(t.id)});
+  }
+  openModal({
+    title:'บิล ' + billLabel(t), wide:true,
+    body:`
+      <div class="row" style="margin-bottom:10px">${statusTag(t)}${t.duplicate?'<span class="tag bad">ข้อมูลซ้ำจากการนำเข้า</span>':''}${t.imported?'<span class="tag">นำเข้าจากไฟล์</span>':''}</div>
+      ${t.status==='void'?`<p class="tag bad" style="display:block;white-space:normal;padding:8px 10px;border-radius:8px">ยกเลิกเมื่อ ${esc(t.voidAt?new Date(t.voidAt).toLocaleString('th-TH'):'-')} — เหตุผล: ${esc(t.voidReason||'-')}</p>`:''}
+      <dl class="kv">
+        <dt>วันที่</dt><dd>${esc(fmtDate(t.date,true))}</dd>
+        <dt>นักเรียน</dt><dd>${esc(t.studentCode)} · ${esc(t.nickname)}${t.phone?' · '+esc(t.phone):''} <a href="#" data-stu="${esc(t.studentCode)}">ดูประวัติ</a></dd>
+        <dt>ประเภทนักเรียน</dt><dd>${esc(t.studentStatus?t.studentStatus.label:'-')}</dd>
+        <dt>รูปแบบการสมัคร</dt><dd>${enrollTxt}</dd>
+        <dt>ชำระโดย</dt><dd>${esc(t.paymentMethod||'-')} · รับเงินโดย ${esc(t.receiverName||'-')}</dd>
+        ${t.note?`<dt>หมายเหตุ</dt><dd>${esc(t.note)}</dd>`:''}
+        <dt>บันทึกเมื่อ</dt><dd class="small muted">${esc(new Date(t.createdAt).toLocaleString('th-TH'))}</dd>
+      </dl>
+      <div class="tbl-wrap" style="margin-top:12px"><table class="num">
+        <thead><tr><th>รายการ</th><th class="r">จำนวน</th><th class="r">ราคา/หน่วย</th><th class="r">รวม</th></tr></thead>
+        <tbody>${t.items.map(i=>`<tr><td>${esc(displayItemName(i))}${i.note&&i.code!=='OTHER'?`<div class="small muted">${esc(i.note)}</div>`:''}</td><td class="r">${fmtN(i.qty)}</td><td class="r">${fmt(i.unitPrice)}</td><td class="r">${fmt(i.lineTotal)}</td></tr>`).join('')}</tbody>
+        <tfoot>
+          <tr><td colspan="3" class="r">ยอดรวม</td><td class="r">${fmt(t.subtotal)}</td></tr>
+          <tr><td colspan="3" class="r">ส่วนลด${t.discountName?' ('+esc(t.discountName)+')':''}</td><td class="r">${fmt(t.discountAmount)}</td></tr>
+          <tr><td colspan="3" class="r">สุทธิ</td><td class="r" style="font-size:16px">${fmt(t.total)}</td></tr>
+        </tfoot>
+      </table></div>`,
+    actions
+  });
+}
+async function toggleReview(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return;
+  const next = t.reviewStatus==='done' ? 'pending' : 'done';
+  if(!(await requireManager('เปลี่ยนสถานะเป็น "' + (next==='done'?'ตรวจสอบแล้ว':'รอตรวจสอบ') + '"'))) return;
+  t.reviewStatus = next; commitTx([t]); renderAll();
+  toast(next==='done' ? 'ทำเครื่องหมายตรวจสอบแล้ว' : 'เปลี่ยนกลับเป็นรอตรวจสอบแล้ว');
+  showTx(id);
+}
+async function voidTx(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return;
+  if(!(await requireManager('ยกเลิกบิล '+billLabel(t)))) return;
+  openModal({
+    title:'ยกเลิกบิล ' + billLabel(t),
+    body:`<p class="muted" style="margin:0 0 10px">บิลที่ยกเลิกยังเก็บไว้ในประวัติเพื่อตรวจสอบย้อนหลัง แต่จะไม่ถูกนับในยอดขายและไฟล์ Export บัญชี</p><label class="f" for="voidReason">เหตุผล</label><input type="text" id="voidReason" placeholder="เช่น บันทึกซ้ำ, กรอกยอดผิด">`,
+    focus:'#voidReason',
+    actions:[{label:'ไม่ยกเลิก',kind:'ghost',onClick:()=>showTx(id)},{label:'ยืนยันยกเลิกบิล',kind:'danger',onClick:()=>{
+      const r = $('#voidReason').value.trim(); if(!r){ toast('กรุณาระบุเหตุผล','error'); return; }
+      t.status='void'; t.voidReason=r; t.voidAt=new Date().toISOString();
+      commitTx([t]); renderAll(); toast('ยกเลิกบิล '+billLabel(t)+' แล้ว'); showTx(id);
+    }}]
+  });
+}
+async function deleteTx(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return;
+  if(!(await confirmBox('ลบบิลถาวร?', `<p style="margin:0">บิล ${esc(billLabel(t))} จะหายจากทุกหน้าจอ และลบไม่สามารถกู้คืนได้</p>`, 'ลบถาวร', true))) return;
+  if(!(await requireManager('ลบบิล '+billLabel(t)+' ถาวร'))) return;
+  // tombstone (kept so other computers also remove it when syncing)
+  t.deleted = true; t.items = []; commitTx([t]); renderAll(); closeModal(); toast('ลบบิลแล้ว');
+}
+
+/* =====================================================================
+   Students
+   ===================================================================== */
+let stuPage = 1;
+function studentIndex(){
+  const m = new Map();
+  transactions.filter(isVisible).forEach(t=>{
+    if(!t.studentCode) return;
+    let s = m.get(t.studentCode);
+    if(!s){ s = {code:t.studentCode, nickname:'', phone:'', bills:0, total:0, last:'', lastTx:null}; m.set(t.studentCode, s); }
+    if(isActive(t)){ s.bills++; s.total += t.total; }
+    const newer = !s.lastTx || (t.date||'') > (s.lastTx.date||'') || ((t.date||'')===(s.lastTx.date||'') && String(t.createdAt) > String(s.lastTx.createdAt));
+    if(newer){ s.lastTx = t; s.last = t.date; s.nickname = t.nickname || s.nickname; }
+    if(t.phone && (!s.phone || newer)) s.phone = t.phone;
+  });
+  return [...m.values()];
+}
+function renderStudents(){
+  const q = $('#stuSearch').value.trim().toLowerCase();
+  const list = studentIndex().filter(s=>!q || [s.code,s.nickname,s.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>(b.last||'').localeCompare(a.last||''));
+  const pg = paginate(list, stuPage, 25); stuPage = pg.page;
+  $('#stuEmpty').style.display = list.length ? 'none' : 'block';
+  $('#stuBody').innerHTML = pg.rows.map(s=>`<tr class="click" data-stu="${esc(s.code)}" tabindex="0">
+    <td><b>${esc(s.code)}</b></td><td>${esc(s.nickname)}</td><td>${esc(s.phone||'-')}</td><td class="r">${s.bills}</td><td class="r">${fmt(s.total)}</td><td>${esc(fmtDate(s.last))}</td>
+    <td class="items-cell">${esc(s.lastTx ? s.lastTx.items.map(i=>displayItemName(i)).join(', ') : '')}</td></tr>`).join('');
+  renderPager($('#stuPager'), pg.page, pg.pages, p=>{ stuPage=p; renderStudents(); });
+}
+function showStudent(code){
+  const hist = studentHistory(code); if(!hist.length){ toast('ไม่พบประวัติของ '+code,'error'); return; }
+  const act = hist.filter(isActive);
+  openModal({
+    title: code + ' · ' + (hist[0].nickname||''), wide:true,
+    body:`<div class="row" style="margin-bottom:12px"><span class="tag">${act.length} บิล</span><span class="tag sun num">รวม ${fmt(act.reduce((s,t)=>s+t.total,0))}</span>${hist.find(t=>t.phone)?`<span class="tag">${esc(hist.find(t=>t.phone).phone)}</span>`:''}</div>
+      <div class="tbl-wrap"><table class="num"><thead><tr><th>วันที่</th><th>บิล</th><th>รายการ</th><th class="r">สุทธิ</th><th>สถานะ</th></tr></thead>
+      <tbody>${hist.map(t=>`<tr class="click ${t.status==='void'?'void':''}" data-tx="${esc(t.id)}"><td>${esc(fmtDate(t.date))}</td><td>${esc(billLabel(t))}</td><td>${esc(t.items.map(i=>displayItemName(i)+(i.qty>1&&i.code!=='DIFF'?' ×'+i.qty:'')).join(', '))}</td><td class="r amt">${fmt(t.total)}</td><td>${statusTag(t)}</td></tr>`).join('')}</tbody></table></div>`,
+    actions:[{label:'ขายให้นักเรียนคนนี้', kind:'primary', onClick:()=>{ closeModal(); sellTo(code); }}]
+  });
+}
+
+/* =====================================================================
+   Receipt (A4) — JPG download and print
+   ===================================================================== */
+function buildReceiptHTML(t){
+  const s = settings, logo = s.logo || DEFAULT_LOGO;
+  const e = t.enrollment;
+  let enrollHtml = '<div style="color:#8DA0B1">- ไม่ได้ระบุ -</div>';
+  if(e){
+    let nums = '';
+    if(e.numbers && e.numbers.length) nums = (e.type && e.type.startsWith('combo')) ? e.numbers.map((n,i)=>`เทอมที่ ${i+1}: ${n} ครั้ง`).join(' &nbsp;•&nbsp; ') : e.numbers[0]+' ครั้ง';
+    enrollHtml = `<div><b>รูปแบบ:</b> ${esc(e.label)}</div>${nums?`<div style="margin-top:4px"><b>จำนวนครั้ง:</b> ${nums}</div>`:''}`;
+  }
+  const rows = t.items.map((it,i)=>`<tr>
+    <td style="padding:9px 10px;border-bottom:1px solid #E3EBF1;text-align:center;color:#5B7389">${i+1}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #E3EBF1">${esc(displayItemName(it))}${it.note && it.code!=='OTHER' ? `<br><span style="font-size:11px;color:#5B7389">หมายเหตุ: ${esc(it.note)}</span>`:''}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #E3EBF1;text-align:center">${fmtN(it.qty)}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #E3EBF1;text-align:right">${fmt(it.unitPrice)}</td>
+    <td style="padding:9px 10px;border-bottom:1px solid #E3EBF1;text-align:right">${fmt(it.lineTotal)}</td></tr>`).join('');
+  const th = 'padding:9px 10px;font-family:Sarabun,sans-serif;font-weight:600;font-size:12.5px;background:#87C1DF;color:#173B55';
+  return `<div style="position:relative;width:794px;min-height:1123px;box-sizing:border-box;padding:52px 58px;font-family:Sarabun,Tahoma,sans-serif;color:#173B55;background:#fff;overflow:hidden">
+    ${t.status==='void'?`<div style="position:absolute;top:420px;left:0;right:0;text-align:center;transform:rotate(-24deg);font-family:Sarabun,sans-serif;font-weight:600;font-size:130px;color:rgba(200,72,63,.16);letter-spacing:8px">ยกเลิก</div>`:''}
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #87C1DF;padding-bottom:18px;margin-bottom:22px">
+      <div style="display:flex;gap:16px;align-items:flex-start">
+        <img src="${logo}" style="width:110px;height:auto;object-fit:contain">
+        <div>
+          <div style="font-family:Sarabun,sans-serif;font-weight:600;font-size:17px">${esc(s.schoolName)}</div>
+          <div style="font-size:12px;color:#5B7389;margin-top:4px;line-height:1.6">${esc(s.address)}<br>โทร. ${esc(s.phone)}${s.email?' &nbsp; E-mail: '+esc(s.email):''}${s.taxId?'<br>เลขประจำตัวผู้เสียภาษี '+esc(s.taxId):''}</div>
+        </div>
+      </div>
+      <div style="text-align:right;min-width:180px">
+        <div style="font-family:Sarabun,sans-serif;font-weight:600;font-size:22px">ใบเสร็จรับเงิน</div>
+        <div style="font-size:12.5px;color:#5B7389;margin-top:8px">เลขที่ <b style="color:#173B55">${esc(billLabel(t))}</b></div>
+        <div style="font-size:12.5px;color:#5B7389">วันที่ ${esc(fmtDate(t.date,true))}</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;margin-bottom:20px;font-size:13px">
+      <div style="flex:1;background:#EEF6FB;border-radius:10px;padding:13px 15px;line-height:1.7">
+        <div style="font-family:Sarabun,sans-serif;font-weight:600;font-size:13.5px;color:#2A6F97;margin-bottom:4px">ข้อมูลนักเรียน</div>
+        <div>รหัสนักเรียน: <b>${esc(t.studentCode)}</b></div>
+        <div>ชื่อเล่น: <b>${esc(t.nickname)}</b></div>
+        <div>ประเภทนักเรียน: <b>${esc(t.studentStatus?t.studentStatus.label:'-')}</b></div>
+      </div>
+      <div style="flex:1;background:#EEF6FB;border-radius:10px;padding:13px 15px;line-height:1.7">
+        <div style="font-family:Sarabun,sans-serif;font-weight:600;font-size:13.5px;color:#2A6F97;margin-bottom:4px">รายละเอียดการสมัคร</div>${enrollHtml}
+      </div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px">
+      <thead><tr><th style="${th};width:40px">#</th><th style="${th};text-align:left">รายการ</th><th style="${th};width:64px">จำนวน</th><th style="${th};width:110px;text-align:right">ราคา/หน่วย</th><th style="${th};width:115px;text-align:right">จำนวนเงิน</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;gap:24px;align-items:flex-start">
+      <div style="flex:1;font-size:13px;padding-top:6px">
+        <div><b>ชำระโดย:</b> ${esc(receiptPayLabel(t.paymentMethod))}</div>
+        ${t.note?`<div style="margin-top:4px"><b>หมายเหตุ:</b> ${esc(t.note)}</div>`:''}
+      </div>
+      <div style="width:310px;font-size:13.5px">
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>ยอดรวม</span><span>${fmt(t.subtotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding:4px 0"><span>ส่วนลด${t.discountName?' ('+esc(t.discountName)+')':''}</span><span>${fmt(t.discountAmount)}</span></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;margin-top:6px;border-top:2px solid #EFB764;font-family:Sarabun,sans-serif;font-weight:600;font-size:21px"><span>ยอดสุทธิ</span><span>${fmt(t.total)}</span></div>
+        <div style="text-align:right;font-size:12px;color:#5B7389;margin-top:4px">(${esc(bahtText(t.total))})</div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:96px;font-size:12.5px;color:#5B7389">
+      <div style="text-align:center;width:230px"><div style="padding-bottom:6px;color:#173B55">${esc(t.receiverName||'')}</div><div style="border-top:1px solid #B8C6D1;padding-top:6px">ผู้รับเงิน</div></div>
+    </div>
+  </div>`;
+}
+async function downloadReceipt(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return toast('ไม่พบบิลนี้','error');
+  if(typeof html2canvas==='undefined') return toast('โหลดตัวสร้างใบเสร็จไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วเปิดไฟล์ใหม่','error');
+  toast('กำลังสร้างใบเสร็จ…');
+  const holder = $('#renderHolder'); holder.innerHTML = buildReceiptHTML(t);
+  try{
+    await Promise.all($$('img',holder).map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;})));
+    if(document.fonts && document.fonts.ready) await document.fonts.ready;
+    const canvas = await html2canvas(holder.firstElementChild, {scale:2, backgroundColor:'#ffffff', useCORS:true});
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/jpeg', 0.92);
+    a.download = ([safeFile(t.studentCode), safeFile(t.nickname)].filter(Boolean).join(' ') || 'receipt') + '.jpg';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('บันทึกใบเสร็จแล้ว');
+  }catch(err){ console.error(err); toast('สร้างใบเสร็จไม่สำเร็จ ลองอีกครั้ง','error'); }
+  finally{ holder.innerHTML=''; }
+}
+async function printReceipt(id){
+  const t = transactions.find(x=>x.id===id); if(!t) return;
+  const area = $('#printArea'); area.innerHTML = buildReceiptHTML(t);
+  await Promise.all($$('img',area).map(im=>im.complete?1:new Promise(r=>{im.onload=im.onerror=r;})));
+  const clear = ()=>{ area.innerHTML=''; window.removeEventListener('afterprint', clear); };
+  window.addEventListener('afterprint', clear);
+  window.print();
+}
+
+/* =====================================================================
+   Excel export
+   ===================================================================== */
+function xlsxReady(){ if(typeof XLSX==='undefined'){ toast('โหลดตัวสร้าง Excel ไม่สำเร็จ — ตรวจสอบอินเทอร์เน็ตแล้วเปิดไฟล์ใหม่','error'); return false; } return true; }
+function sheetFrom(aoa, opt={}){
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const hr = opt.headerRow||0, cols = aoa[hr] ? aoa[hr].length : 1;
+  ws['!cols'] = Array.from({length:cols},(_,c)=>{
+    let w = 10; for(let r=hr;r<aoa.length;r++){ const v = aoa[r] && aoa[r][c]; if(v!=null){ const l = String(v).length; if(l>w) w=l; } }
+    return {wch: Math.min(w+2, opt.maxW||44)};
+  });
+  (opt.money||[]).forEach(c=>{ for(let r=hr+1;r<aoa.length;r++){ const a = XLSX.utils.encode_cell({r,c}); if(ws[a] && typeof ws[a].v==='number') ws[a].z = '#,##0.00'; } });
+  if(opt.titleRows) ws['!merges'] = Array.from({length:opt.titleRows},(_,i)=>({s:{r:i,c:0},e:{r:i,c:Math.max(cols-1,0)}}));
+  if(opt.filter!==false) ws['!autofilter'] = {ref: XLSX.utils.encode_cell({r:hr,c:0})+':'+XLSX.utils.encode_cell({r:Math.max(hr,aoa.length-1),c:cols-1})};
+  return ws;
+}
+const AC_EXPORT_HEADERS = ['วันที่','รหัสนักเรียน','ชื่อลูกค้า','รายการขาย','ชื่อส่วนลด','ยอดสุทธิ (บาท)','วิธีชำระเงิน','ผู้รับเงิน'];
+const AC_ITEMS_COL = 3, AC_DISC_COL = 4, AC_MONEY_COL = 5;
+const acDiscountText = t => t.discountName ? t.discountName : ((t.discountAmount>0) ? 'ไม่ระบุชื่อส่วนลด' : '-');
+const thaiDate = iso => isISO(iso) ? (pad(parseISO(iso).getDate())+'/'+pad(parseISO(iso).getMonth()+1)+'/'+(parseISO(iso).getFullYear()+543)) : (iso||'');
+/* every item of the bill in one cell, one per line */
+function acItemsText(t){
+  return t.items.map(i=>displayItemName(i) + (i.qty>1 && i.code!=='DIFF' ? ' x'+i.qty : '')).join('\n');
+}
+/* Colours and borders need the styled SheetJS build (XLSXS); without it the file is still written, just plain. */
+const AC_STYLE = {
+  head: {font:{name:'Sarabun',sz:11,bold:true,color:{rgb:'FF173B55'}}, fill:{patternType:'solid',fgColor:{rgb:'FF87C1DF'}},
+         alignment:{horizontal:'center',vertical:'center',wrapText:true}},
+  cell: {font:{name:'Sarabun',sz:11,color:{rgb:'FF173B55'}}},
+  alt:  {fill:{patternType:'solid',fgColor:{rgb:'FFF2F8FC'}}},
+  total:{font:{name:'Sarabun',sz:11,bold:true,color:{rgb:'FF173B55'}}, fill:{patternType:'solid',fgColor:{rgb:'FFFDF3E2'}}}
+};
+function acBorder(w){ const s={style:w||'thin',color:{rgb:'FF9FC4DB'}}; return {top:s,bottom:s,left:s,right:s}; }
+async function exportAC(){
+  if(!xlsxReady()) return;
+  const all = listFiltered().filter(isActive)
+    .sort((a,b)=>(a.date||'').localeCompare(b.date||'') || String(a.createdAt).localeCompare(String(b.createdAt)));
+  if(!all.length) return toast('ไม่มีข้อมูลตามที่แสดงอยู่','error');
+  const filtered = !!($('#listSearch').value.trim() || $('#listPay').value || $('#listStatus').value);
+  if(!(await requireManager('Export ไฟล์ AC — ' + rangeLabel(listRange) + ' (' + all.length + ' บิล)' + (filtered ? ' เฉพาะที่กรองไว้' : '')))) return;
+
+  // one row per bill: every item in a single cell, and the net total of the whole bill after discount
+  const rows = all.map(t=>[thaiDate(t.date), t.studentCode||'', t.nickname||'', acItemsText(t), acDiscountText(t), r2(t.total), t.paymentMethod||'', t.receiverName||'']);
+  const total = r2(all.reduce((s,t)=>s+t.total,0));
+  const totalRow = ['','','','','รวม ' + all.length + ' บิล', total, '', ''];
+  const aoa = [AC_EXPORT_HEADERS, ...rows, totalRow];
+  const X = XLSXS || XLSX;
+  const ws = X.utils.aoa_to_sheet(aoa);
+  const lastRow = aoa.length-1, lastCol = AC_EXPORT_HEADERS.length-1;
+  ws['!cols'] = [{wch:13},{wch:15},{wch:22},{wch:44},{wch:17},{wch:16},{wch:21},{wch:15}];
+  ws['!rows'] = [{hpt:26}, ...rows.map(r=>({hpt: Math.max(20, 15.5*(String(r[AC_ITEMS_COL]).split('\n').length))}))];
+  ws['!autofilter'] = {ref:'A1:'+X.utils.encode_cell({r:Math.max(1,lastRow-1),c:lastCol})};
+  ws['!margins'] = {left:0.3,right:0.3,top:0.5,bottom:0.5,header:0.2,footer:0.2};
+  for(let r=0;r<=lastRow;r++) for(let c=0;c<=lastCol;c++){
+    const addr = X.utils.encode_cell({r,c});
+    if(!ws[addr]) ws[addr] = {t:'s', v:''};
+    const cell = ws[addr];
+    const align = h => ({vertical: r===0?'center':'top', horizontal:h, wrapText: c===AC_ITEMS_COL});
+    if(r===0) cell.s = Object.assign({}, AC_STYLE.head, {border:acBorder('thin')});
+    else if(r===lastRow) cell.s = Object.assign({}, AC_STYLE.total, {border:acBorder('medium'), alignment:{vertical:'center', horizontal: c>=AC_DISC_COL && c<=AC_MONEY_COL ? 'right' : 'center'}});
+    else{
+      const s = Object.assign({}, AC_STYLE.cell, {border:acBorder('thin')});
+      if(r%2===0) s.fill = AC_STYLE.alt.fill;
+      s.alignment = align(c===AC_ITEMS_COL ? 'left' : (c===AC_MONEY_COL ? 'right' : 'center'));
+      cell.s = s;
+    }
+    if(c===AC_MONEY_COL && typeof cell.v === 'number') cell.z = '#,##0.00';
+  }
+  const wb = X.utils.book_new();
+  X.utils.book_append_sheet(wb, ws, acSheetName());
+  X.writeFile(wb, acFileName());
+  toast('Export ไฟล์ AC แล้ว — '+exportScopeLabel(listRange)+' ('+all.length+' บิล)');
+}
+function acScopeName(){
+  const s = listRange;
+  if(s.preset==='term' && s.term) return 'เทอม '+s.term.q+'-'+(s.term.y+543);
+  if(s.preset==='year' && s.term) return 'ปี '+(s.term.y+543);
+  if(s.preset==='all') return 'ทั้งหมด';
+  return (s.from?thaiDate(s.from).replace(/\//g,'-'):'เริ่มต้น') + ' ถึง ' + (s.to?thaiDate(s.to).replace(/\//g,'-'):thaiDate(todayISO()).replace(/\//g,'-'));
+}
+const acSheetName = () => ('AC ' + acScopeName()).slice(0,31);
+const acFileName = () => 'AC ' + acScopeName() + ' ' + thaiDate(todayISO()).replace(/\//g,'-') + '.xlsx';
+const HISTORY_HEADERS = ['วันที่','เลขที่บิล','รหัสนักเรียน','ชื่อเล่น','เบอร์โทร','ประเภทนักเรียน','รายละเอียดการสมัคร','รายการสินค้า','ยอดรวมก่อนส่วนลด','ชื่อส่วนลด','ส่วนลด (บาท)','ยอดสุทธิ (บาท)','วิธีชำระเงิน','ผู้รับเงิน','สถานะตรวจสอบ','สถานะบิล','หมายเหตุ','ข้อมูลระบบ (ห้ามแก้ไข)'];
+const reviewLabel = t => t.reviewStatus==='done' ? 'ตรวจสอบเสร็จสิ้น' : 'รอตรวจสอบ';
+async function exportList(){
+  if(!xlsxReady()) return;
+  const all = listFiltered(); const act = all.filter(isActive);
+  if(!all.length) return toast('ไม่มีข้อมูลตามตัวกรองที่เลือก','error');
+  if(!(await requireManager('Export Excel รายการขาย ('+rangeLabel(listRange)+')'))) return;
+  const period = rangeLabel(listRange), at = 'ออกรายงานเมื่อ ' + new Date().toLocaleString('th-TH');
+  const asc = arr => arr.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'') || String(a.createdAt).localeCompare(String(b.createdAt)));
+  const wb = XLSX.utils.book_new();
+
+  // 1) Bank reconciliation — one row per bill grouped by payment method
+  const recH = ['วันที่','เลขที่บิล','รหัสนักเรียน','ชื่อลูกค้า','ยอดขาย (บาท)','ส่วนลด (บาท)','ยอดสุทธิ (บาท)','วิธีชำระเงิน','ผู้รับเงิน','ตรวจสอบกับ Statement','หมายเหตุ'];
+  const rec = [['ไฟล์ AC — กระทบยอดธนาคาร (Bank Reconciliation)'],[period+'   |   '+at],['หมายเหตุ: รายการ "เงินสด" ไม่ปรากฏใน Bank Statement ให้ตรวจสอบแยกต่างหาก | ไม่รวมบิลที่ยกเลิก'],[],recH];
+  let gt=0, gc=0;
+  payOrder(new Set(act.map(t=>t.paymentMethod||'ไม่ระบุ'))).forEach(pm=>{
+    const g = asc(act.filter(t=>(t.paymentMethod||'ไม่ระบุ')===pm)); let st=0;
+    g.forEach(t=>{ st+=t.total; rec.push([t.date,billLabel(t),t.studentCode||'',t.nickname||'',t.subtotal,t.discountAmount||0,t.total,pm,t.receiverName||'','',t.discountName?'ส่วนลด: '+t.discountName:'']); });
+    rec.push(['','','','รวม '+pm+' ('+g.length+' บิล)','','',r2(st),'','','','']); gt+=st; gc+=g.length;
+  });
+  rec.push(['','','','รวมทั้งหมด ('+gc+' บิล)','','',r2(gt),'','','','']);
+  XLSX.utils.book_append_sheet(wb, sheetFrom(rec,{headerRow:4,titleRows:3,money:[4,5,6],maxW:40}), 'กระทบยอดธนาคาร');
+
+  // 2) Per-bill details
+  const detH = ['วันที่เอกสาร','เลขที่บิล','ชื่อลูกค้า','ราคายอดรวม (บาท)','วิธีการชำระ','ชื่อสินค้า/บริการ','รายละเอียด','พนักงานขาย','หมายเหตุ','โน้ตภายในบริษัท'];
+  const det = [['ไฟล์ AC — รายละเอียดรายการสินค้า'],[period+'   |   '+at],[],detH];
+  asc(act).forEach(t=>{
+    const note = [t.studentStatus?'ประเภทนักเรียน: '+t.studentStatus.label:'', t.enrollment?'รูปแบบการสมัคร: '+t.enrollment.label:''].filter(Boolean).join(' | ');
+    const internal = ['รหัสนักเรียน: '+(t.studentCode||'-'),'สถานะตรวจสอบ: '+reviewLabel(t), t.discountName?'ชื่อส่วนลด: '+t.discountName:''].filter(Boolean).join(' | ');
+    det.push([t.date,billLabel(t),t.nickname||'',t.total,t.paymentMethod||'',t.items.map(i=>displayItemName(i)+(i.qty>1&&i.code!=='DIFF'?' x'+i.qty:'')).join(', '),t.items.map(i=>i.note||'').filter(Boolean).join(' | '),t.receiverName||'',note,internal]);
+  });
+  XLSX.utils.book_append_sheet(wb, sheetFrom(det,{headerRow:3,titleRows:2,money:[3]}), 'รายละเอียดสินค้า');
+
+  // 3) Tally
+  const tally = tallyOf(act);
+  const gross = tally.reduce((s,[,d])=>s+d.total,0), disc = act.reduce((s,t)=>s+(t.discountAmount||0),0);
+  const tl = [['ไฟล์ AC — สรุปยอดขายแบบนับจำนวน'],[period+'   |   '+at],['หมายเหตุ: ยอดต่อรายการเป็นยอดก่อนหักส่วนลด (ส่วนลดคิดที่ระดับบิล)'],[],['รายการ','หมวด','จำนวนที่ขาย','ยอดขายรวม (บาท)'],
+    ...tally.map(([n,d])=>[n,d.category||'',d.qty,r2(d.total)]), [], ['ยอดขายรวมก่อนหักส่วนลด (บาท)','','',r2(gross)], ['ส่วนลดรวมทั้งหมด (บาท)','','',r2(disc)], ['ยอดขายรวมหลังหักส่วนลด (บาท)','','',r2(gross-disc)]];
+  XLSX.utils.book_append_sheet(wb, sheetFrom(tl,{headerRow:4,titleRows:3,money:[3]}), 'สรุปนับจำนวน');
+
+  // 4) Full history — can be imported back into this program
+  const hist = [HISTORY_HEADERS, ...asc(all).map(t=>[t.date,billLabel(t),t.studentCode||'',t.nickname||'',t.phone||'',t.studentStatus?t.studentStatus.label:'',t.enrollment?t.enrollment.label:'',
+    t.items.map(i=>displayItemName(i)+(i.qty>1&&i.code!=='DIFF'?' x'+i.qty:'')).join(', '),t.subtotal,t.discountName||'',t.discountAmount||0,t.total,t.paymentMethod||'',t.receiverName||'',reviewLabel(t),
+    t.status==='void'?'ยกเลิก: '+(t.voidReason||''):'ปกติ', t.note||'', JSON.stringify(t)])];
+  const hws = sheetFrom(hist,{money:[8,10,11]}); hws['!cols'][HISTORY_HEADERS.length-1] = {wch:14};
+  XLSX.utils.book_append_sheet(wb, hws, 'ประวัติการขาย');
+
+  XLSX.writeFile(wb, 'ac-pos-sales-'+rangeSuffix(listRange)+'.xlsx');
+  toast('Export Excel แล้ว — '+exportScopeLabel(listRange)+' ('+all.length+' บิล)');
+}
+
+/* =====================================================================
+   Excel import (reads the "ประวัติการขาย" sheet — this version's or v1's format)
+   ===================================================================== */
+function parseExcelDate(v){
+  if(v==null || v==='') return '';
+  if(typeof v==='number'){ try{ const d = XLSX.SSF.parse_date_code(v); if(d) return d.y+'-'+pad(d.m)+'-'+pad(d.d); }catch(e){} }
+  const s = String(v).trim();
+  if(isISO(s)) return s;
+  const m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if(m){ let y = +m[3]; if(y>2400) y -= 543; return y+'-'+pad(m[2])+'-'+pad(m[1]); }
+  const dt = new Date(s); return isNaN(dt) ? s : isoOf(dt);
+}
+const toNum = v => typeof v==='number' ? v : (parseFloat(String(v||'').replace(/[,฿\s]/g,''))||0);
+async function importExcel(file){
+  if(!xlsxReady()) return;
+  if(!(await requireManager('นำเข้าข้อมูลจากไฟล์ Excel'))) return;
+  try{
+    const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
+    let found = null;
+    const order = [...wb.SheetNames.filter(n=>n.includes('ประวัติ')), ...wb.SheetNames.filter(n=>!n.includes('ประวัติ'))];
+    for(const name of order){
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:''});
+      const hi = rows.findIndex(r=>{ const h = r.map(c=>String(c).trim()); return h.includes('วันที่') && (h.includes('ยอดสุทธิ (บาท)') || h.includes('ยอดสุทธิ')); });
+      if(hi>-1){ found = {rows, hi}; break; }
+    }
+    if(!found) return toast('ไม่พบชีตประวัติการขายในไฟล์นี้ (ต้องมีหัวคอลัมน์ "วันที่" และ "ยอดสุทธิ (บาท)")','error');
+    const head = found.rows[found.hi].map(c=>String(c).trim());
+    const col = (row, ...names) => { for(const n of names){ const i = head.indexOf(n); if(i>-1) return row[i]; } return ''; };
+    const sig = t => [t.date, t.studentCode, t.nickname, Math.round((t.total||0)*100)].join('|');
+    const ids = new Set(transactions.map(t=>t.id));
+    const seen = new Set(transactions.filter(isVisible).map(sig));
+    const add = []; let skipped = 0, dups = 0;
+    for(let r=found.hi+1; r<found.rows.length; r++){
+      const row = found.rows[r]; if(!row || row.every(c=>String(c).trim()==='')) continue;
+      let t = null;
+      const raw = String(col(row,'ข้อมูลระบบ (ห้ามแก้ไข)')||'').trim();
+      if(raw){ try{ t = normTx(JSON.parse(raw)); }catch(e){ t = null; } }
+      if(t){ if(ids.has(t.id)){ skipped++; continue; } }
+      else{
+        const date = parseExcelDate(col(row,'วันที่')), code = String(col(row,'รหัสนักเรียน')||'').trim();
+        if(!date && !code) continue;
+        const sub = toNum(col(row,'ยอดรวมก่อนส่วนลด')), da = toNum(col(row,'ส่วนลด (บาท)'));
+        const total = toNum(col(row,'ยอดสุทธิ (บาท)','ยอดสุทธิ')) || (sub-da) || sub;
+        const sl = String(col(row,'ประเภทนักเรียน')||'').trim(), el = String(col(row,'รายละเอียดการสมัคร')||'').trim();
+        const now = new Date().toISOString();
+        t = normTx({ id:'IMP'+Date.now()+'_'+r, date, createdAt:now, updatedAt:now, studentCode:code, nickname:String(col(row,'ชื่อเล่น')||'').trim(), phone:String(col(row,'เบอร์โทร')||'').trim(),
+          enrollment: el ? {type:'imported', label:el, numbers:[]} : null,
+          studentStatus: sl ? {type: /ใหม่/.test(sl)?'new':(/ต่อ/.test(sl)?'renew':'imported'), label:sl} : null,
+          items:[{category:'นำเข้าจากไฟล์', code:'', name:String(col(row,'รายการสินค้า')||'').trim()||'รายการนำเข้าจากไฟล์', qty:1, unitPrice:sub||total, lineTotal:sub||total, note:'', unit:'รายการ'}],
+          subtotal:sub||total, discountType:'amount', discountValue:da, discountName:String(col(row,'ชื่อส่วนลด')||'').trim(), discountAmount:da, total,
+          paymentMethod:String(col(row,'วิธีชำระเงิน')||'').trim(), receiverName:String(col(row,'ผู้รับเงิน')||'').trim(), reviewStatus:'pending', status:'ok' });
+      }
+      t.imported = true;
+      const s = sig(t);
+      if(isActive(t)){ if(seen.has(s)){ t.duplicate = true; dups++; } else seen.add(s); }
+      ids.add(t.id); add.push(t);
+    }
+    if(!add.length) return toast(skipped ? 'ทุกบิลในไฟล์มีอยู่ในระบบแล้ว ('+skipped+' บิล)' : 'ไม่พบแถวข้อมูลที่นำเข้าได้', skipped?undefined:'error');
+    transactions.push(...add); commitTx(add); renderAll();
+    toast('นำเข้า '+add.length+' บิล' + (dups?' (สงสัยซ้ำ '+dups+' — กรองด้วยสถานะ "ข้อมูลซ้ำ")':'') + (skipped?' ข้ามที่มีอยู่แล้ว '+skipped:''));
+  }catch(e){ console.error(e); toast('อ่านไฟล์ไม่สำเร็จ — ตรวจสอบว่าเป็นไฟล์ Excel (.xlsx)','error'); }
+}
+
+/* =====================================================================
+   Backup / restore (JSON)
+   ===================================================================== */
+function downloadBlob(content, name, type){
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 2000);
+}
+function backupNow(){
+  const data = {app:'baby-swimming-pos', version:2, exportedAt:new Date().toISOString(), settings, transactions};
+  downloadBlob(JSON.stringify(data), 'pos-backup-'+todayISO()+'.json', 'application/json');
+  toast('ดาวน์โหลดไฟล์สำรองแล้ว — เก็บไว้ในที่ปลอดภัย');
+}
+async function restoreBackup(file){
+  let data;
+  try{ data = JSON.parse(await file.text()); }catch(e){ return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของโปรแกรม','error'); }
+  const list = Array.isArray(data) ? data : data && data.transactions;
+  if(!Array.isArray(list)) return toast('ไม่พบข้อมูลการขายในไฟล์สำรอง','error');
+  const hasSettings = data && data.settings && typeof data.settings==='object';
+  openModal({
+    title:'กู้คืนข้อมูลจากไฟล์สำรอง',
+    body:`<p style="margin:0 0 10px">ไฟล์มี <b>${list.length}</b> บิล${data.exportedAt?` (สำรองเมื่อ ${esc(new Date(data.exportedAt).toLocaleString('th-TH'))})`:''}</p>
+      <p class="help">บิลจะถูกรวมกับข้อมูลที่มีอยู่ บิลเดียวกันจะเก็บฉบับที่แก้ไขล่าสุด ไม่มีบิลใดถูกลบ</p>
+      ${hasSettings?'<label class="row" style="gap:8px"><input type="checkbox" id="rsSettings"> ใช้การตั้งค่าจากไฟล์สำรองด้วย (สินค้า ราคา พนักงาน ฯลฯ)</label>':''}`,
+    actions:[{label:'ยกเลิก',kind:'ghost',onClick:()=>closeModal()},{label:'กู้คืน',kind:'primary',onClick:()=>{
+      const useS = hasSettings && $('#rsSettings') && $('#rsSettings').checked;
+      const {list:merged} = mergeTx(transactions, list);
+      const before = new Set(transactions.map(t=>t.id));
+      transactions = merged;
+      const touched = merged.filter(t=>!before.has(t.id) || list.some(x=>x&&x.id===t.id));
+      touched.forEach(t=>dirty.add(t.id)); LS.set(K.dirty, JSON.stringify([...dirty]));
+      saveLocal(); scheduleSync();
+      if(useS){ settings = Object.assign(clone(DEFAULT_SETTINGS), data.settings); saveSettings(); applySettingsToUI(); }
+      closeModal(); renderAll(); if(currentView==='settings') renderSettings();
+      toast('กู้คืนเรียบร้อย — มีบิลในระบบ '+transactions.filter(isVisible).length+' บิล');
+    }}]
+  });
+}
+
+/* =====================================================================
+   Settings
+   ===================================================================== */
+let setTab = 'shop';
+const SET_TABS = [['shop','ข้อมูลโรงเรียน'],['products','สินค้าและราคา'],['pay','ชำระเงินและพนักงาน'],['disc','ส่วนลด'],['cloud','ข้อมูลกลาง'],['backup','สำรองข้อมูล'],['pw','รหัสผ่าน']];
+const APPS_SCRIPT = `/** Baby Swimming POS — Google Apps Script (v2)
+ * 1) เปิด Google Sheet ใหม่ > ส่วนขยาย > Apps Script > วางโค้ดนี้แทนของเดิมทั้งหมด > บันทึก
+ * 2) ทำให้ใช้งานได้ > การทำให้ใช้งานได้รายการใหม่ > ประเภท: เว็บแอป
+ *    เรียกใช้ในฐานะ: ฉัน  |  ผู้มีสิทธิ์เข้าถึง: ทุกคน  > ทำให้ใช้งานได้ > คัดลอก URL ที่ลงท้าย /exec
+ */
+var TX = 'transactions', ST = 'settings';
+function sh_(n){ var ss = SpreadsheetApp.getActive(); return ss.getSheetByName(n) || ss.insertSheet(n); }
+function out_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function prep_(){
+  var s = sh_(TX);
+  if (s.getLastRow() === 0) s.appendRow(['id','updatedAt','date','billNo','studentCode','nickname','total','status','json']);
+  s.getRange('A:F').setNumberFormat('@'); s.getRange('H:I').setNumberFormat('@');
+  return s;
+}
+function doGet(){
+  var s = prep_(), last = s.getLastRow(), list = [];
+  if (last > 1) s.getRange(2, 9, last - 1, 1).getValues().forEach(function(r){ try { list.push(JSON.parse(r[0])); } catch (e) {} });
+  var res = { version: 2, transactions: list };
+  var st = sh_(ST).getRange('A1').getValue();
+  if (st) { try { res.settings = JSON.parse(st); } catch (e) {} }
+  return out_(res);
+}
+function doPost(e){
+  var lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    var body = JSON.parse(e.postData.contents), s = prep_(), last = s.getLastRow(), idx = {};
+    if (last > 1) s.getRange(2, 1, last - 1, 2).getValues().forEach(function(r, i){ idx[r[0]] = { row: i + 2, u: String(r[1]) }; });
+    var add = [];
+    (body.transactions || []).forEach(function(t){
+      if (!t || !t.id) return;
+      var u = String(t.updatedAt || t.createdAt || '');
+      var row = [t.id, u, t.date || '', t.billNo || '', t.studentCode || '', t.nickname || '', Number(t.total) || 0,
+                 t.deleted ? 'deleted' : (t.status || 'ok'), JSON.stringify(t)];
+      var ex = idx[t.id];
+      if (ex) { if (u > ex.u) { s.getRange(ex.row, 1, 1, 9).setValues([row]); ex.u = u; } }
+      else { add.push(row); idx[t.id] = { row: -1, u: u }; }
+    });
+    if (add.length) s.getRange(s.getLastRow() + 1, 1, add.length, 9).setValues(add);
+    if (body.settings) {
+      var c = sh_(ST).getRange('A1'), cur = {};
+      try { cur = JSON.parse(c.getValue() || '{}'); } catch (e) {}
+      if (String(body.settings.updatedAt || '') >= String(cur.updatedAt || '')) c.setValue(JSON.stringify(body.settings));
+    }
+    return out_({ ok: true, version: 2 });
+  } finally { lock.releaseLock(); }
+}`;
+
+function renderSettings(){
+  const v = $('#view-settings');
+  if(!settingsUnlocked){
+    v.innerHTML = `<div class="lockscreen"><div class="card"><h2 style="margin-bottom:8px">หน้าตั้งค่าล็อกอยู่</h2><p class="muted">ต้องใช้รหัสผ่านผู้จัดการ</p><button class="btn btn-primary" id="btnUnlockSet">ปลดล็อก</button></div></div>`;
+    $('#btnUnlockSet').onclick = ()=>switchView('settings');
+    return;
+  }
+  const s = settings;
+  const prodRow = p => `<tr>
+    <td><input type="checkbox" data-f="active" ${p.active!==false?'checked':''} aria-label="ใช้งาน"></td>
+    <td><input type="text" data-f="category" value="${esc(p.category)}" style="width:110px"></td>
+    <td><input type="text" data-f="group" value="${esc(p.group)}" style="width:130px"></td>
+    <td><input type="text" data-f="label" value="${esc(p.label)}" style="width:170px"></td>
+    <td><input type="text" data-f="name" value="${esc(p.name)}" style="width:230px"></td>
+    <td><input type="number" data-f="price" value="${esc(p.price)}" min="0" step="any" style="width:90px"></td>
+    <td><input type="text" data-f="unit" value="${esc(p.unit)}" style="width:66px"></td>
+    <td><input type="text" data-f="code" value="${esc(p.code)}" style="width:90px"></td>
+    <td style="white-space:nowrap"><button class="icon-btn" data-mv="-1" title="เลื่อนขึ้น">↑</button><button class="icon-btn" data-mv="1" title="เลื่อนลง">↓</button><button class="icon-btn" data-del title="ลบ">✕</button></td></tr>`;
+  const payRow = p => `<tr><td><input type="text" data-f="name" value="${esc(p.name)}"></td><td><input type="text" data-f="receipt" value="${esc(p.receipt||'')}" style="width:150px"></td><td style="white-space:nowrap"><button class="icon-btn" data-mv="-1">↑</button><button class="icon-btn" data-mv="1">↓</button><button class="icon-btn" data-del>✕</button></td></tr>`;
+  const discRow = d => `<tr><td><input type="text" data-f="name" value="${esc(d.name)}"></td><td><select data-f="type" style="width:100px"><option value="amount" ${d.type!=='percent'?'selected':''}>บาท</option><option value="percent" ${d.type==='percent'?'selected':''}>%</option></select></td><td><input type="number" data-f="value" value="${esc(d.value)}" min="0" step="any" placeholder="ไม่กำหนด" style="width:110px"></td><td><button class="icon-btn" data-del>✕</button></td></tr>`;
+  let used = 0; try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); used += (k.length + (localStorage.getItem(k)||'').length)*2; } }catch(e){}
+  const usedPct = Math.min(100, used/(5*1024*1024)*100);
+
+  v.innerHTML = `
+    <div class="page-h"><div><h1>ตั้งค่า</h1><p>การเปลี่ยนแปลงมีผลกับบิลใหม่เท่านั้น บิลเดิมไม่ถูกแก้ไข</p></div>
+      <button class="btn btn-primary" id="btnSaveSet">บันทึกการตั้งค่า</button></div>
+    <div class="set-nav chips">${SET_TABS.map(([k,l])=>`<button class="chip ${setTab===k?'on':''}" data-st="${k}">${l}</button>`).join('')}</div>
+
+    <div class="set-sec card ${setTab==='shop'?'on':''}" data-sec="shop">
+      <div class="grid g2">
+        <div><label class="f">ชื่อที่แสดงในโปรแกรม</label><input type="text" id="s_appTitle" value="${esc(s.appTitle)}"></div>
+        <div><label class="f">ชื่อโรงเรียน (หัวใบเสร็จ)</label><input type="text" id="s_schoolName" value="${esc(s.schoolName)}"></div>
+        <div style="grid-column:1/-1"><label class="f">ที่อยู่</label><input type="text" id="s_address" value="${esc(s.address)}"></div>
+        <div><label class="f">โทรศัพท์</label><input type="text" id="s_phone" value="${esc(s.phone)}"></div>
+        <div><label class="f">อีเมล</label><input type="text" id="s_email" value="${esc(s.email)}"></div>
+        <div><label class="f">เลขประจำตัวผู้เสียภาษี (ถ้ามี)</label><input type="text" id="s_taxId" value="${esc(s.taxId)}"></div>
+        <div><label class="f">ชื่อสาขา (ใช้ในไฟล์ AC)</label><input type="text" id="s_branch" value="${esc(s.branch)}"></div>
+        <div><label class="f">คำนำหน้ารหัสนักเรียน</label><input type="text" id="s_codePrefix" value="${esc(s.codePrefix)}"></div>
+        <div><label class="f">คำนำหน้าเลขที่บิล</label><input type="text" id="s_billPrefix" value="${esc(s.billPrefix)}"><p class="help">ตัวอย่างเลขบิล: ${esc(billPrefixFor(todayISO()))}0001 — เริ่มนับใหม่ทุกเดือน (ปี พ.ศ. 2 หลัก + เดือน)</p></div>
+        <div><label class="f">รหัสเครื่องนี้ (ถ้าใช้หลายเครื่อง)</label><input type="text" id="s_device" maxlength="3" value="${esc(LS.get(K.device,''))}" placeholder="เช่น A หรือ B"><p class="help">ตั้งให้แต่ละเครื่องไม่ซ้ำกัน เลขบิลจะไม่ชนกันเมื่อขายพร้อมกัน · ตั้งค่าเฉพาะเครื่องนี้ ไม่ซิงก์</p></div>
+      </div>
+      <div class="sub-sec"><label class="f">โลโก้บนใบเสร็จ</label>
+        <div class="row" style="gap:14px"><div class="logo-prev"><img id="logoPrev" src="${s.logo||DEFAULT_LOGO}" alt=""></div>
+        <div><input type="file" id="logoFile" accept="image/*" hidden><button class="btn btn-ghost btn-sm" id="btnLogo">เปลี่ยนโลโก้</button> <button class="btn btn-ghost btn-sm" id="btnLogoReset">ใช้โลโก้เดิม</button><p class="help">ย่อขนาดอัตโนมัติ เก็บในเครื่องนี้เท่านั้น</p></div></div>
+      </div>
+    </div>
+
+    <div class="set-sec card ${setTab==='products'?'on':''}" data-sec="products">
+      <p class="help" style="margin-top:0">ปุ่มขายจัดตาม <b>หมวด</b> (แท็บ) และ <b>กลุ่ม</b> (หัวข้อย่อย) · ปิดช่อง "ใช้" เพื่อซ่อนสินค้าโดยไม่ลบประวัติ</p>
+      <div class="tbl-wrap"><table class="ed-table" id="edProducts"><thead><tr><th>ใช้</th><th>หมวด</th><th>กลุ่ม</th><th>ชื่อบนปุ่ม</th><th>ชื่อในใบเสร็จ</th><th>ราคา</th><th>หน่วย</th><th>รหัสสินค้า</th><th></th></tr></thead><tbody>${s.products.map(prodRow).join('')}</tbody></table></div>
+      <button class="btn btn-ghost btn-sm" id="btnAddProd" style="margin-top:10px">+ เพิ่มสินค้า</button>
+      <div class="sub-sec grid g3">
+        <div><label class="f">ชำระส่วนต่าง: ราคาต่อครั้ง (บาท)</label><input type="number" id="s_diffPerSession" value="${esc(s.diffPerSession)}" min="0" step="any"></div>
+      </div>
+    </div>
+
+    <div class="set-sec card ${setTab==='pay'?'on':''}" data-sec="pay">
+      <div class="two" style="margin-top:0">
+        <div>
+          <h2 style="font-size:15px;margin-bottom:6px">วิธีชำระเงิน</h2>
+          <p class="help">"คำบนใบเสร็จ" คือคำที่ลูกค้าเห็น เช่น เงินโอนชำระ · การเปลี่ยนชื่อจะทำให้บิลเก่าและใหม่แยกกันในรายงาน</p>
+          <table class="ed-table" id="edPays"><thead><tr><th>ชื่อ (ใช้ในรายงาน)</th><th>คำบนใบเสร็จ</th><th></th></tr></thead><tbody>${s.payments.map(payRow).join('')}</tbody></table>
+          <button class="btn btn-ghost btn-sm" id="btnAddPay" style="margin-top:10px">+ เพิ่มวิธีชำระ</button>
+        </div>
+        <div>
+          <h2 style="font-size:15px;margin-bottom:6px">พนักงานรับเงิน</h2>
+          <p class="help">หนึ่งชื่อต่อหนึ่งบรรทัด</p>
+          <textarea id="s_staff" rows="9">${esc(s.staff.join('\n'))}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-sec card ${setTab==='disc'?'on':''}" data-sec="disc">
+      <p class="help" style="margin-top:0">ถ้ากำหนดมูลค่า ระบบจะใส่ส่วนลดให้อัตโนมัติเมื่อเลือกชื่อนี้ (ยังแก้ไขได้ในบิล) · เว้นว่างถ้ามูลค่าไม่แน่นอน</p>
+      <table class="ed-table" id="edDiscs" style="max-width:560px"><thead><tr><th>ชื่อส่วนลด</th><th>ประเภท</th><th>มูลค่า</th><th></th></tr></thead><tbody>${s.discounts.map(discRow).join('')}</tbody></table>
+      <button class="btn btn-ghost btn-sm" id="btnAddDisc" style="margin-top:10px">+ เพิ่มส่วนลด</button>
+    </div>
+
+    <div class="set-sec card ${setTab==='cloud'?'on':''}" data-sec="cloud">
+      <p class="help" style="margin-top:0">เชื่อมกับ Google Sheet เพื่อให้หลายเครื่องเห็นข้อมูลเดียวกัน ระบบรวมข้อมูลรายบิล จึงขายพร้อมกันหลายเครื่องได้โดยไม่ทับกัน การตั้งค่า (ยกเว้นโลโก้และรหัสผ่าน) จะซิงก์ด้วย · ถ้าใช้มากกว่า 1 เครื่อง ให้ตั้ง <b>รหัสเครื่อง</b> ในแท็บข้อมูลโรงเรียน</p>
+      <label class="f" for="cloudUrl">Web App URL</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="url" id="cloudUrl" value="${esc(cloudUrl)}" placeholder="https://script.google.com/macros/s/xxxx/exec"><button class="btn btn-primary" id="btnCloudSave">เชื่อมต่อ</button></div>
+      <div class="row" style="margin-top:10px"><span id="cloudStatusBox" class="small"></span><span class="spacer"></span><button class="btn btn-ghost btn-sm" id="btnSyncNow">ซิงก์เดี๋ยวนี้</button><button class="btn btn-danger btn-sm" id="btnCloudOff">ยกเลิกการเชื่อมต่อ</button></div>
+      <div class="sub-sec">
+        <div class="row"><h2 style="font-size:15px">โค้ด Apps Script (เวอร์ชันใหม่)</h2><span class="spacer"></span><button class="btn btn-ghost btn-sm" id="btnCopyScript">คัดลอกโค้ด</button></div>
+        <p class="help">โค้ดเดิมยังใช้ได้ แต่แนะนำให้อัปเดตเป็นโค้ดนี้: ส่งเฉพาะบิลที่เปลี่ยน (เร็วขึ้น) และเก็บหนึ่งบิลต่อหนึ่งแถว เปิดดูใน Google Sheet ได้ง่าย · หลังวางโค้ดใหม่ ให้ "จัดการการทำให้ใช้งานได้ › แก้ไข › เวอร์ชันใหม่" เพื่อใช้ URL เดิม</p>
+        <textarea class="code-box" id="scriptBox" readonly>${esc(APPS_SCRIPT)}</textarea>
+      </div>
+    </div>
+
+    <div class="set-sec card ${setTab==='backup'?'on':''}" data-sec="backup">
+      <p class="help" style="margin-top:0">ข้อมูลเก็บในเบราว์เซอร์ของเครื่องนี้ ถ้าล้างประวัติเบราว์เซอร์ข้อมูลจะหาย แนะนำให้สำรองทุกสัปดาห์ หรือเชื่อมข้อมูลกลาง</p>
+      <div class="kv" style="margin-bottom:14px"><dt>บิลในเครื่อง</dt><dd class="num">${transactions.filter(isVisible).length} บิล</dd>
+        <dt>พื้นที่ที่ใช้</dt><dd class="num">${(used/1024).toFixed(0)} KB จากประมาณ 5 MB (${usedPct.toFixed(1)}%)</dd></div>
+      <div class="row"><button class="btn btn-primary" id="btnBackup">⬇ ดาวน์โหลดไฟล์สำรอง (.json)</button>
+      <input type="file" id="restoreFile" accept=".json,application/json" hidden><button class="btn btn-ghost" id="btnRestore">⬆ กู้คืนจากไฟล์สำรอง</button></div>
+      <div class="sub-sec">
+        <h2 style="font-size:15px;margin-bottom:6px">รายงานละเอียด (Excel)</h2>
+        <p class="help">ไฟล์ 4 ชีตแบบเดิม: กระทบยอดธนาคาร, รายละเอียดสินค้า, สรุปนับจำนวน และประวัติการขาย (ชีตนี้นำกลับเข้าโปรแกรมได้ด้วยปุ่ม "นำเข้า Excel" ในหน้ารายการขาย) · ใช้ช่วงเวลาเดียวกับที่เลือกไว้ในหน้ารายการขาย</p>
+        <button class="btn btn-ghost" id="btnExportFull">⬇ ดาวน์โหลดรายงานละเอียด</button>
+      </div>
+    </div>
+
+    <div class="set-sec card ${setTab==='pw'?'on':''}" data-sec="pw" style="max-width:460px">
+      <p class="help" style="margin-top:0">ใช้สำหรับ: เปลี่ยนสถานะตรวจสอบ, ยกเลิกบิล, Export/นำเข้า Excel และหน้าตั้งค่า · รหัสผ่านเก็บเฉพาะเครื่องนี้</p>
+      <div class="grid"><div><label class="f">รหัสผ่านเดิม</label><input type="password" id="pwOld"></div>
+      <div><label class="f">รหัสผ่านใหม่</label><input type="password" id="pwNew"></div>
+      <div><label class="f">ยืนยันรหัสผ่านใหม่</label><input type="password" id="pwNew2"></div></div>
+      <button class="btn btn-primary" id="btnPw" style="margin-top:12px">เปลี่ยนรหัสผ่าน</button>
+    </div>`;
+  renderCloudStatus();
+  wireSettings();
+}
+function renderCloudStatus(){
+  const el = $('#cloudStatusBox'); if(!el) return;
+  const last = LS.get(K.lastSync,'');
+  const m = {off:'ยังไม่ได้เชื่อมต่อ', sync:'กำลังซิงก์…', ok:'ซิงก์แล้ว', err:'ซิงก์ไม่สำเร็จ: '+cloudErr};
+  el.innerHTML = `<span class="tag ${cloudState==='ok'?'ok':cloudState==='err'?'bad':cloudState==='sync'?'sun':''}">${esc(m[cloudState]||'')}</span>` +
+    (cloudUrl && last ? ` <span class="muted">ล่าสุด ${esc(new Date(last).toLocaleString('th-TH'))}</span>` : '') +
+    (dirty.size ? ` <span class="muted">· รอส่ง ${dirty.size} บิล</span>` : '');
+}
+function wireSettings(){
+  const v = $('#view-settings');
+  v.onclick = async e=>{
+    const st = e.target.closest('[data-st]');
+    if(st){ setTab = st.dataset.st; $$('[data-st]',v).forEach(b=>b.classList.toggle('on',b===st)); $$('.set-sec',v).forEach(s=>s.classList.toggle('on', s.dataset.sec===setTab)); return; }
+    const mv = e.target.closest('[data-mv]');
+    if(mv){ const tr = mv.closest('tr'); if(+mv.dataset.mv<0 && tr.previousElementSibling) tr.parentNode.insertBefore(tr, tr.previousElementSibling); else if(+mv.dataset.mv>0 && tr.nextElementSibling) tr.parentNode.insertBefore(tr.nextElementSibling, tr); return; }
+    const del = e.target.closest('[data-del]');
+    if(del){ del.closest('tr').remove(); return; }
+  };
+  const addRow = (tbl, html) => { const tb = $(tbl+' tbody'); tb.insertAdjacentHTML('beforeend', html); const i = $('tr:last-child input[type=text]', tb); if(i) i.focus(); };
+  $('#btnAddProd').onclick = ()=>{ const last = $$('#edProducts tbody tr').pop(); const cat = last ? $('[data-f=category]',last).value : 'ค่าเรียน';
+    addRow('#edProducts', `<tr><td><input type="checkbox" data-f="active" checked></td><td><input type="text" data-f="category" value="${esc(cat)}" style="width:110px"></td><td><input type="text" data-f="group" style="width:130px"></td><td><input type="text" data-f="label" style="width:170px"></td><td><input type="text" data-f="name" style="width:230px"></td><td><input type="number" data-f="price" min="0" step="any" style="width:90px"></td><td><input type="text" data-f="unit" value="ครั้ง" style="width:66px"></td><td><input type="text" data-f="code" value="P${Date.now().toString(36).slice(-4)}" style="width:90px"></td><td style="white-space:nowrap"><button class="icon-btn" data-mv="-1">↑</button><button class="icon-btn" data-mv="1">↓</button><button class="icon-btn" data-del>✕</button></td></tr>`);
+    $$('#edProducts tbody tr').pop().querySelector('[data-f=group]').focus(); };
+  $('#btnAddPay').onclick = ()=>addRow('#edPays', `<tr><td><input type="text" data-f="name"></td><td><input type="text" data-f="receipt" style="width:150px"></td><td style="white-space:nowrap"><button class="icon-btn" data-mv="-1">↑</button><button class="icon-btn" data-mv="1">↓</button><button class="icon-btn" data-del>✕</button></td></tr>`);
+  $('#btnAddDisc').onclick = ()=>addRow('#edDiscs', `<tr><td><input type="text" data-f="name"></td><td><select data-f="type" style="width:100px"><option value="amount">บาท</option><option value="percent">%</option></select></td><td><input type="number" data-f="value" min="0" step="any" placeholder="ไม่กำหนด" style="width:110px"></td><td><button class="icon-btn" data-del>✕</button></td></tr>`);
+  $('#btnSaveSet').onclick = saveSettingsForm;
+  $('#btnLogo').onclick = ()=>$('#logoFile').click();
+  $('#logoFile').onchange = e=>{ const f = e.target.files[0]; e.target.value=''; if(f) loadLogo(f); };
+  $('#btnLogoReset').onclick = ()=>{ settings.logo=''; saveSettings(false); $('#logoPrev').src = DEFAULT_LOGO; toast('ใช้โลโก้เดิมแล้ว'); };
+  $('#btnCloudSave').onclick = ()=>connectCloud($('#cloudUrl').value.trim());
+  $('#btnCloudOff').onclick = async ()=>{ if(!cloudUrl) return; if(await confirmBox('ยกเลิกการเชื่อมต่อ?','<p style="margin:0">ข้อมูลในเครื่องนี้ยังอยู่ครบ แต่จะไม่ซิงก์กับเครื่องอื่นอีก</p>','ยกเลิกการเชื่อมต่อ',true)){ cloudUrl=''; LS.set(K.cloud,''); setCloud('off'); renderSettings(); toast('ยกเลิกการเชื่อมต่อแล้ว'); } };
+  $('#btnSyncNow').onclick = async ()=>{ if(!cloudUrl) return toast('ยังไม่ได้ตั้งค่า URL','error'); const ok = await syncNow(); renderCloudStatus(); toast(ok?'ซิงก์เรียบร้อย':'ซิงก์ไม่สำเร็จ: '+cloudErr, ok?undefined:'error'); };
+  $('#btnCopyScript').onclick = async ()=>{ const ta = $('#scriptBox'); try{ await navigator.clipboard.writeText(APPS_SCRIPT); }catch(e){ ta.select(); document.execCommand('copy'); } toast('คัดลอกโค้ดแล้ว'); };
+  $('#btnBackup').onclick = backupNow;
+  $('#btnExportFull').onclick = exportList;
+  $('#btnRestore').onclick = ()=>$('#restoreFile').click();
+  $('#restoreFile').onchange = e=>{ const f = e.target.files[0]; e.target.value=''; if(f) restoreBackup(f); };
+  $('#btnPw').onclick = ()=>{
+    const o=$('#pwOld').value, n=$('#pwNew').value, n2=$('#pwNew2').value;
+    if(o!==getPw()) return toast('รหัสผ่านเดิมไม่ถูกต้อง','error');
+    if(n.length<4) return toast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร','error');
+    if(n!==n2) return toast('ยืนยันรหัสผ่านใหม่ไม่ตรงกัน','error');
+    LS.set(K.pw, n); $('#pwOld').value=$('#pwNew').value=$('#pwNew2').value=''; toast('เปลี่ยนรหัสผ่านแล้ว');
+  };
+}
+function readRows(sel){
+  return $$(sel+' tbody tr').map(tr=>{ const o = {}; $$('[data-f]',tr).forEach(i=>{ o[i.dataset.f] = i.type==='checkbox' ? i.checked : i.value.trim(); }); return o; });
+}
+function saveSettingsForm(){
+  const val = id => $('#'+id).value.trim();
+  const products = readRows('#edProducts').filter(p=>p.name||p.label||p.code).map(p=>({...p, price:r2(p.price), label:p.label||p.name, name:p.name||p.label}));
+  const codes = new Set(); let err = '';
+  products.forEach((p,i)=>{
+    if(!p.code) err = err || `สินค้าแถวที่ ${i+1} ยังไม่มีรหัสสินค้า`;
+    else if(['DIFF','OTHER'].includes(p.code.toUpperCase())) err = err || `รหัส "${p.code}" สงวนไว้สำหรับระบบ`;
+    else if(codes.has(p.code)) err = err || `รหัสสินค้า "${p.code}" ซ้ำกัน`;
+    codes.add(p.code);
+    if(!p.name) err = err || `สินค้าแถวที่ ${i+1} ยังไม่มีชื่อ`;
+    if(!p.category) err = err || `สินค้า "${p.name}" ยังไม่มีหมวด`;
+    if(!(p.price>=0)) err = err || `ราคาของ "${p.name}" ไม่ถูกต้อง`;
+  });
+  const payments = readRows('#edPays').filter(p=>p.name).map(p=>({name:p.name, receipt:p.receipt||p.name}));
+  if(!payments.length) err = err || 'ต้องมีวิธีชำระเงินอย่างน้อย 1 วิธี';
+  if(new Set(payments.map(p=>p.name)).size !== payments.length) err = err || 'ชื่อวิธีชำระเงินซ้ำกัน';
+  const staff = [...new Set($('#s_staff').value.split('\n').map(x=>x.trim()).filter(Boolean))];
+  if(!staff.length) err = err || 'ต้องมีพนักงานรับเงินอย่างน้อย 1 คน';
+  const discounts = readRows('#edDiscs').filter(d=>d.name).map(d=>({name:d.name, type:d.type==='percent'?'percent':'amount', value: d.value===''?'':r2(d.value)}));
+  const diff = parseFloat(val('s_diffPerSession'));
+  if(!(diff>=0)) err = err || 'ราคาส่วนต่างต่อครั้งไม่ถูกต้อง';
+  if(err) return toast(err,'error');
+  Object.assign(settings, {
+    appTitle:val('s_appTitle')||DEFAULT_SETTINGS.appTitle, schoolName:val('s_schoolName'), address:val('s_address'), phone:val('s_phone'), email:val('s_email'), taxId:val('s_taxId'),
+    branch:val('s_branch'), codePrefix:val('s_codePrefix'), billPrefix:val('s_billPrefix'),
+    products, payments, staff, discounts, diffPerSession:r2(diff)
+  });
+  LS.set(K.device, val('s_device').replace(/[^A-Za-z0-9ก-๙]/g,'').toUpperCase());
+  saveSettings(); applySettingsToUI(); scheduleSync(300);
+  toast('บันทึกการตั้งค่าแล้ว');
+}
+function loadLogo(file){
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = ()=>{
+    const max = 360, sc = Math.min(1, max/Math.max(img.width, img.height));
+    const c = document.createElement('canvas'); c.width = Math.round(img.width*sc); c.height = Math.round(img.height*sc);
+    const x = c.getContext('2d'); x.fillStyle='#fff'; x.fillRect(0,0,c.width,c.height); x.drawImage(img,0,0,c.width,c.height);
+    settings.logo = c.toDataURL('image/png'); URL.revokeObjectURL(url);
+    saveSettings(false); $('#logoPrev').src = settings.logo; toast('เปลี่ยนโลโก้แล้ว');
+  };
+  img.onerror = ()=>{ URL.revokeObjectURL(url); toast('เปิดไฟล์รูปไม่ได้','error'); };
+  img.src = url;
+}
+async function connectCloud(url){
+  url = String(url||'').replace(/\s+/g,'');   // a pasted URL often picks up spaces or line breaks
+  const box = $('#cloudUrl'); if(box) box.value = url;
+  if(!url) return toast('กรุณาวาง Web App URL','error');
+  if(!/^https:\/\//.test(url)) return toast('URL ต้องขึ้นต้นด้วย https://','error');
+  cloudUrl = url; LS.set(K.cloud, url);
+  toast('กำลังเชื่อมต่อ…');
+  // Everything local is marked for upload; merge keeps both sides, so an empty sheet never wipes local data
+  transactions.forEach(t=>dirty.add(t.id)); LS.set(K.dirty, JSON.stringify([...dirty]));
+  const ok = await syncNow();
+  renderCloudStatus();
+  toast(ok ? 'เชื่อมต่อสำเร็จ — ข้อมูลรวมกันแล้ว '+transactions.filter(isVisible).length+' บิล' : 'เชื่อมต่อไม่สำเร็จ: '+cloudErr+' (ข้อมูลในเครื่องยังอยู่ครบ)', ok?undefined:'error');
+}
+
+/* =====================================================================
+   Apply settings + init
+   ===================================================================== */
+function applySettingsToUI(){
+  const mark = DEFAULT_MARK;
+  $('#brandMark').src = mark; $('#brandMark2').src = mark;
+  $('#brandTitle').textContent = settings.appTitle; $('#brandTitle2').textContent = settings.appTitle;
+  document.title = settings.appTitle + ' — ระบบขายหน้าร้าน';
+  $('#codePrefixLbl').textContent = settings.codePrefix || '#';
+  if(payMethod && !payInfo(payMethod)) payMethod = '';
+  renderCatTabs(); renderDiscSelect(); renderPayGrid(); renderReceiverSelect(); updateRcptMeta(); updateTotals();
+}
+function wireGlobal(){
+  $('#nav').addEventListener('click', e=>{ const b = e.target.closest('[data-view]'); if(b) switchView(b.dataset.view); });
+  document.addEventListener('click', e=>{
+    const tx = e.target.closest('tr[data-tx]'); if(tx){ showTx(tx.dataset.tx); return; }
+    const st = e.target.closest('[data-stu]');
+    if(st && !e.target.closest('#view-settings')){ e.preventDefault(); showStudent(st.dataset.stu); }
+  });
+  document.addEventListener('keydown', e=>{
+    if(e.key==='Enter' && e.target.matches && e.target.matches('tr[tabindex]')){ e.target.click(); }
+    if(e.key==='F9' && currentView==='pos'){ e.preventDefault(); confirmSale(); }
+  });
+  $('#syncPill').onclick = async ()=>{
+    if(isUnlocked()){ setTab='cloud'; if(!settingsUnlocked) settingsUnlocked = true; switchView('settings'); return; }
+    if(!cloudUrl){ toast('ยังไม่ได้เชื่อมข้อมูลกลาง — ตั้งค่าได้ที่ ตั้งค่า › ข้อมูลกลาง'); return; }
+    const ok = await syncNow(); toast(ok?'ซิงก์เรียบร้อย':'ซิงก์ไม่สำเร็จ: '+cloudErr, ok?undefined:'error');
+  };
+  $('#lockPill').onclick = async ()=>{
+    if(isUnlocked()){ unlockUntil = 0; settingsUnlocked = false; updateLockUI(); if(currentView==='settings') switchView('pos'); toast('ล็อกสิทธิ์ผู้จัดการแล้ว'); }
+    else if(await requireManager('ปลดล็อกสิทธิ์ผู้จัดการ')) toast('ปลดล็อกแล้ว 10 นาที');
+  };
+  makeFilter($('#dashFilter'), dashRange, ()=>{ mxPage=1; renderDash(); });
+  $('#barsTerm').addEventListener('click', e=>{
+    const b = e.target.closest('[data-term]'); if(!b) return;
+    dashRange.preset = 'term'; dashRange.term = termFromIndex(+b.dataset.term); applyPreset(dashRange);
+    if(dashRange.redraw) dashRange.redraw();
+    mxPage = 1; renderDash();
+  });
+  makeFilter($('#listFilter'), listRange, ()=>{ txPage=1; tallyPage=1; renderList(); });
+  const relist = debounce(()=>{ txPage=1; tallyPage=1; renderList(); }, 180);
+  $('#listSearch').addEventListener('input', relist);
+  $('#listPay').addEventListener('change', relist);
+  $('#listStatus').addEventListener('change', relist);
+  $('#stuSearch').addEventListener('input', debounce(()=>{ stuPage=1; renderStudents(); }, 180));
+  $('#btnExportAC').onclick = exportAC;
+  $('#btnImport').onclick = ()=>$('#importFile').click();
+  $('#importFile').onchange = e=>{ const f = e.target.files[0]; e.target.value=''; if(f) importExcel(f); };
+  window.addEventListener('beforeunload', e=>{ if(cart.length){ e.preventDefault(); e.returnValue=''; } });
+  window.addEventListener('focus', ()=>{ if(cloudUrl) scheduleSync(300); });
+  setInterval(()=>{ if(cloudUrl && document.visibilityState==='visible') syncNow(); }, 60000);
+  // Keep "today" correct if the program stays open past midnight
+  let lastDay = todayISO();
+  setInterval(()=>{ const d = todayISO(); if(d!==lastDay){ if($('#saleDate').value===lastDay && !cart.length) $('#saleDate').value = d; lastDay = d; updateRcptMeta(); } }, 60000);
+}
+/* =====================================================================
+   Installable app (GitHub Pages) + first run on a new computer
+   ===================================================================== */
+let installEvt = null;
+function wireApp(){
+  if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').catch(e=>console.warn('service worker', e));
+  }
+  if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+  const pill = $('#installPill');
+  window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); installEvt = e; pill.style.display = ''; });
+  window.addEventListener('appinstalled', ()=>{ installEvt = null; pill.style.display = 'none'; toast('ติดตั้งแอปแล้ว — เปิดได้จากไอคอนบนเดสก์ท็อปหรือเมนู Start'); });
+  pill.onclick = installApp;
+}
+async function installApp(){
+  if(!installEvt) return toast('เปิดด้วย Chrome หรือ Edge แล้วกดไอคอนติดตั้ง (⊕) ที่แถบที่อยู่เว็บ');
+  installEvt.prompt();
+  try{ await installEvt.userChoice; }catch(e){}
+  installEvt = null; $('#installPill').style.display = 'none';
+}
+function pickRestoreFile(){
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = ()=>{ const f = inp.files[0]; if(f) restoreBackup(f); };
+  inp.click();
+}
+function showWelcome(){
+  openModal({
+    title:'ยินดีต้อนรับ — เครื่องนี้ยังไม่มีข้อมูล',
+    body:`<p style="margin:0 0 10px">ถ้าร้านเชื่อม Google Sheet ไว้แล้ว ให้วาง <b>Web App URL เดิม</b> ด้านล่าง ระบบจะดึงบิลเก่าทั้งหมดมาที่เครื่องนี้ และซิงก์กับเครื่องอื่นต่อไปเหมือนเดิม</p>
+      <label class="f" for="wUrl">Web App URL ของ Google Sheet</label>
+      <input type="url" id="wUrl" placeholder="https://script.google.com/macros/s/xxxx/exec" autocomplete="off">
+      <p class="help">หา URL ได้จากโปรแกรมเดิม: ตั้งค่า › ข้อมูลกลาง · ครั้งแรกระบบจะให้ตั้งรหัสผ่านผู้จัดการของเครื่องนี้</p>
+      <p class="help" style="margin-top:10px">ไม่ได้ใช้ Google Sheet? <a href="#" id="wRestore">กู้คืนจากไฟล์สำรอง (.json)</a> ที่ดาวน์โหลดจากโปรแกรมเดิมแทนได้</p>`,
+    actions:[
+      {label:'ข้ามไปก่อน', kind:'ghost', onClick:()=>{ LS.set(K.welcomed,'1'); closeModal(); }},
+      {label:'เชื่อมต่อและดึงข้อมูลเก่า', kind:'primary', onClick:async ()=>{
+        const url = $('#wUrl').value.replace(/\s+/g,'');
+        if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ toast('URL ต้องขึ้นต้นด้วย https://script.google.com/…','error'); return $('#wUrl').focus(); }
+        closeModal();
+        if(!(await requireManager('เชื่อมต่อข้อมูลกลาง'))) return showWelcome();
+        LS.set(K.welcomed,'1');
+        await connectCloud(url);
+      }}
+    ],
+    focus:'#wUrl'
+  });
+  $('#wRestore').onclick = async e=>{
+    e.preventDefault(); closeModal();
+    if(!(await requireManager('กู้คืนข้อมูลจากไฟล์สำรอง'))) return showWelcome();
+    LS.set(K.welcomed,'1'); pickRestoreFile();
+  };
+}
+
+(async function init(){
+  wireApp();
+  loadLocal();
+  await loadFallbackStorage();
+  wirePOS();
+  wireGlobal();
+  applySettingsToUI();
+  setStuStatus('', true);
+  renderEnrollNums();
+  renderCart();
+  updateLockUI();
+  renderAll();
+  setCloud(cloudUrl ? 'sync' : 'off');
+  if(cloudUrl) syncNow();
+  else if(!transactions.length && !LS.get(K.welcomed,'')) showWelcome();
+})();
+</script>
+</body>
+</html>
