@@ -80,6 +80,7 @@ label.f.req::after{content:' *';color:var(--bad)}
 .need{animation:needFlash 1.1s ease-out}
 .need:not(.seg){border-color:var(--bad)!important}
 .seg.need{box-shadow:0 0 0 2px var(--bad)}
+#enrollType:disabled{opacity:1;background:var(--whale-t);color:var(--ink);font-weight:600;cursor:not-allowed}
 @keyframes needFlash{0%,40%{background:var(--bad-t)}100%{background:none}}
 input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],input[type=url],select,textarea{
   width:100%;height:40px;padding:0 11px;border:1.5px solid var(--line);border-radius:var(--r-in);background:#fff;transition:border-color .12s}
@@ -368,6 +369,8 @@ tfoot td{font-weight:700;background:#F7FAFC;border-top:1.5px solid var(--line)}
             <div class="seg" id="stuStatusSeg">
               <button data-v="new">นักเรียนสมัครใหม่</button>
               <button data-v="renew">นักเรียนต่อคอร์ส</button>
+              <button data-v="trial">ทดลองเรียน</button>
+              <button data-v="walkin">Walk-in</button>
             </div>
             <div class="grid g2" style="margin-top:14px">
               <div>
@@ -380,6 +383,8 @@ tfoot td{font-weight:700;background:#F7FAFC;border-top:1.5px solid var(--line)}
                   <option value="combo2">สมัครควบเทอม 2 เทอม</option>
                   <option value="combo3">สมัครควบเทอม 3 เทอม</option>
                   <option value="combo4">สมัครควบเทอม 4 เทอม</option>
+                  <option value="trial" hidden>ทดลองเรียน</option>
+                  <option value="walkin" hidden>Walk-in</option>
                 </select>
               </div>
               <div id="enrollNums" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px"></div>
@@ -653,8 +658,12 @@ const LEGACY_NAME_TO_CODE = {
 };
 const ENROLL_LABELS = {
   full:'สมัครเต็มเทอม (12 ครั้ง)', partial_lt7:'สมัครไม่เต็มเทอม (น้อยกว่า 7 ครั้ง)', partial_gte7:'สมัครไม่เต็มเทอม (ตั้งแต่ 7 ครั้งขึ้นไป)',
-  combo2:'สมัครควบเทอม 2 เทอม', combo3:'สมัครควบเทอม 3 เทอม', combo4:'สมัครควบเทอม 4 เทอม'
+  combo2:'สมัครควบเทอม 2 เทอม', combo3:'สมัครควบเทอม 3 เทอม', combo4:'สมัครควบเทอม 4 เทอม',
+  trial:'ทดลองเรียน', walkin:'Walk-in'
 };
+const STATUS_LABELS = {new:'นักเรียนสมัครใหม่', renew:'นักเรียนต่อคอร์ส', trial:'ทดลองเรียน', walkin:'Walk-in'};
+/* Trial and Walk-in are both a student type and an enrollment format of the same name */
+const SAME_AS_STATUS = ['trial','walkin'];
 const CAT_DIFF = 'ชำระส่วนต่าง', CAT_OTHER = 'ชำระอื่นๆ';
 
 function clone(o){ return JSON.parse(JSON.stringify(o)); }
@@ -828,7 +837,11 @@ async function syncNow(){
     return true;
   }catch(e){
     console.error('sync error', e);
-    setCloud('err', e && e.message ? e.message : String(e));
+    let msg = e && e.message ? e.message : String(e);
+    if(/Failed to fetch|NetworkError|Load failed/i.test(msg))
+      msg = navigator.onLine ? 'ติดต่อ URL ไม่ได้ — ตรวจว่า URL ถูกต้อง (ไม่มีช่องว่าง) และ Apps Script ตั้ง "ผู้มีสิทธิ์เข้าถึง: ทุกคน"' : 'ไม่มีอินเทอร์เน็ต — ข้อมูลเก็บในเครื่องนี้ จะซิงก์เมื่อเน็ตกลับมา';
+    else if(/HTTP 40[134]/.test(msg)) msg += ' — URL ไม่ถูกต้อง หรือ Apps Script ไม่ได้ตั้ง "ผู้มีสิทธิ์เข้าถึง: ทุกคน"';
+    setCloud('err', msg);
     return false;
   }finally{
     syncing = false;
@@ -1086,7 +1099,7 @@ let cartSeq = 1;
 let posCat = null;
 let discType = 'amount';
 let payMethod = '';
-let stuStatus = '';          // '', 'new', 'renew'
+let stuStatus = '';          // '', 'new', 'renew', 'trial', 'walkin'
 let stuStatusAuto = true;    // true while the system is choosing it from history
 let autoFilled = {nickname:false, phone:false};
 
@@ -1254,6 +1267,14 @@ function setStuStatus(v, auto){
   stuStatus = v; stuStatusAuto = !!auto;
   $$('#stuStatusSeg button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
   $('#statusAutoHint').textContent = auto && v ? 'เลือกให้อัตโนมัติจากประวัติ — เปลี่ยนได้' : '';
+  const sel = $('#enrollType');
+  if(SAME_AS_STATUS.includes(v)){
+    if(sel.value!==v){ sel.value = v; renderEnrollNums(); }
+    sel.disabled = true;
+  }else{
+    sel.disabled = false;
+    if(SAME_AS_STATUS.includes(sel.value)){ sel.value = ''; renderEnrollNums(); }
+  }
 }
 const doLookup = debounce(()=>{
   const code = currentCode(); const box = $('#lookup');
@@ -1287,6 +1308,7 @@ function renderEnrollNums(){
   if(type==='full') html = `<div><label class="f">จำนวนครั้ง</label><input type="number" value="12" readonly></div>`;
   else if(type==='partial_lt7') html = `<div><label class="f" for="en1">จำนวนครั้ง (1–6)</label><input type="number" id="en1" data-en min="1" max="6"></div>`;
   else if(type==='partial_gte7') html = `<div><label class="f" for="en1">จำนวนครั้ง (7 ขึ้นไป)</label><input type="number" id="en1" data-en min="7"></div>`;
+  else if(SAME_AS_STATUS.includes(type)) html = `<div><label class="f" for="en1">จำนวนครั้ง</label><input type="number" id="en1" data-en min="1"></div>`;
   else if(type.startsWith('combo')){ const n = +type.slice(5); for(let i=1;i<=n;i++) html += `<div><label class="f" for="en${i}">เทอมที่ ${i}</label><input type="number" id="en${i}" data-en min="0" placeholder="ครั้ง"></div>`; }
   box.innerHTML = html;
   $$('input[data-en]', box).forEach((i,idx)=>{ if(old[idx]) i.value = old[idx]; });
@@ -1295,16 +1317,17 @@ function renderEnrollNums(){
 function prefillEnrollNums(){
   // Partial terms: suggest the number of per-session items in the bill if the field is still empty
   const type = $('#enrollType').value;
-  if(type!=='partial_lt7' && type!=='partial_gte7') return;
+  const same = SAME_AS_STATUS.includes(type);
+  if(type!=='partial_lt7' && type!=='partial_gte7' && !same) return;
   const i = $('#en1'); if(!i || i.value) return;
   const n = cart.filter(c=>c.unit==='ครั้ง' && c.category!==CAT_DIFF).reduce((s,c)=>s+c.qty,0);
-  if(n) i.placeholder = 'แนะนำ ' + n;
+  if(n || same) i.placeholder = 'แนะนำ ' + (n || 1);
 }
 function getEnrollment(){
   const type = $('#enrollType').value; if(!type) return null;
   let numbers = [];
   if(type==='full') numbers = [12];
-  else if(type.startsWith('partial')){ const i = $('#en1'); numbers = [parseInt(i && (i.value || (i.placeholder.match(/\d+/)||[])[0]),10)||0]; }
+  else if(type.startsWith('partial') || SAME_AS_STATUS.includes(type)){ const i = $('#en1'); numbers = [parseInt(i && (i.value || (i.placeholder.match(/\d+/)||[])[0]),10)||0]; }
   else numbers = $$('#enrollNums input[data-en]').map(i=>parseInt(i.value,10)||0);
   return {type, label:ENROLL_LABELS[type], numbers};
 }
@@ -1312,6 +1335,7 @@ function validateEnrollment(e){
   if(!e) return '';
   if(e.type==='partial_lt7' && !(e.numbers[0]>=1 && e.numbers[0]<=6)) return 'จำนวนครั้งของ "ไม่เต็มเทอม น้อยกว่า 7 ครั้ง" ต้องอยู่ระหว่าง 1–6';
   if(e.type==='partial_gte7' && !(e.numbers[0]>=7)) return 'จำนวนครั้งของ "ไม่เต็มเทอม ตั้งแต่ 7 ครั้ง" ต้องเป็น 7 ขึ้นไป';
+  if(SAME_AS_STATUS.includes(e.type) && !(e.numbers[0]>=1)) return 'กรุณาใส่จำนวนครั้ง (1 ขึ้นไป)';
   if(e.type.startsWith('combo') && e.numbers.every(n=>!n)) return 'กรุณาใส่จำนวนครั้งของแต่ละเทอมในการสมัครควบเทอม';
   return '';
 }
@@ -1337,7 +1361,7 @@ async function confirmSale(){
   if(!isISO(date)) return needField('#saleDate','กรุณาเลือกวันที่ขาย');
   if(!code || code===codePrefix()) return needField('#codeSuffix','กรุณากรอกรหัสนักเรียน');
   if(!nickname) return needField('#nickname','กรุณากรอกชื่อเล่น');
-  if(!stuStatus){ return needField('#stuStatusSeg','กรุณาเลือกประเภทนักเรียน (สมัครใหม่ / ต่อคอร์ส)'); }
+  if(!stuStatus){ return needField('#stuStatusSeg','กรุณาเลือกประเภทนักเรียน (สมัครใหม่ / ต่อคอร์ส / ทดลองเรียน / Walk-in)'); }
   if(!$('#enrollType').value){ return needField('#enrollType','กรุณาเลือกรูปแบบการสมัคร'); }
   const enrollment = getEnrollment();
   const eErr = validateEnrollment(enrollment); if(eErr){ return needField('#enrollNums input', eErr); }
@@ -1369,7 +1393,7 @@ async function confirmSale(){
       id: 'TX' + Date.now() + Math.random().toString(36).slice(2,5),
       billNo: nextBillNo(date), date, createdAt: now, updatedAt: now,
       studentCode: code, nickname, phone,
-      studentStatus: stuStatus ? {type:stuStatus, label: stuStatus==='new' ? 'นักเรียนสมัครใหม่' : 'นักเรียนต่อคอร์ส'} : null,
+      studentStatus: stuStatus ? {type:stuStatus, label: STATUS_LABELS[stuStatus] || stuStatus} : null,
       enrollment,
       items: cart.map(c=>({category:c.category, code:c.code, name:displayItemName(c), qty:c.qty, unitPrice:c.unitPrice, lineTotal:c.lineTotal, note:c.note, unit:c.unit, sessions: c.code==='DIFF' ? c.qty : undefined})),
       subtotal: t.subtotal, discountType: t.dtype, discountValue: t.dval, discountName: t.dname, discountAmount: t.discountAmount,
@@ -2040,13 +2064,15 @@ async function importExcel(file){
   try{
     const wb = XLSX.read(await file.arrayBuffer(), {type:'array'});
     let found = null;
-    const order = [...wb.SheetNames.filter(n=>n.includes('ประวัติ')), ...wb.SheetNames.filter(n=>!n.includes('ประวัติ'))];
+    // also reads a file downloaded from the Google Sheet itself (tab "transactions": id … json)
+    const first = n => n.includes('ประวัติ') || n.trim().toLowerCase()==='transactions';
+    const order = [...wb.SheetNames.filter(first), ...wb.SheetNames.filter(n=>!first(n))];
     for(const name of order){
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header:1, defval:''});
-      const hi = rows.findIndex(r=>{ const h = r.map(c=>String(c).trim()); return h.includes('วันที่') && (h.includes('ยอดสุทธิ (บาท)') || h.includes('ยอดสุทธิ')); });
+      const hi = rows.findIndex(r=>{ const h = r.map(c=>String(c).trim()); return (h.includes('วันที่') && (h.includes('ยอดสุทธิ (บาท)') || h.includes('ยอดสุทธิ'))) || (h.includes('id') && h.includes('json')); });
       if(hi>-1){ found = {rows, hi}; break; }
     }
-    if(!found) return toast('ไม่พบชีตประวัติการขายในไฟล์นี้ (ต้องมีหัวคอลัมน์ "วันที่" และ "ยอดสุทธิ (บาท)")','error');
+    if(!found) return toast('ไม่พบข้อมูลการขายในไฟล์นี้ — ใช้ไฟล์ "ประวัติการขาย" จากโปรแกรมนี้ หรือไฟล์ที่ดาวน์โหลดจาก Google Sheet (แท็บ transactions)','error');
     const head = found.rows[found.hi].map(c=>String(c).trim());
     const col = (row, ...names) => { for(const n of names){ const i = head.indexOf(n); if(i>-1) return row[i]; } return ''; };
     const sig = t => [t.date, t.studentCode, t.nickname, Math.round((t.total||0)*100)].join('|');
@@ -2056,7 +2082,7 @@ async function importExcel(file){
     for(let r=found.hi+1; r<found.rows.length; r++){
       const row = found.rows[r]; if(!row || row.every(c=>String(c).trim()==='')) continue;
       let t = null;
-      const raw = String(col(row,'ข้อมูลระบบ (ห้ามแก้ไข)')||'').trim();
+      const raw = String(col(row,'ข้อมูลระบบ (ห้ามแก้ไข)','json')||'').trim();
       if(raw){ try{ t = normTx(JSON.parse(raw)); }catch(e){ t = null; } }
       if(t){ if(ids.has(t.id)){ skipped++; continue; } }
       else{
@@ -2068,7 +2094,7 @@ async function importExcel(file){
         const now = new Date().toISOString();
         t = normTx({ id:'IMP'+Date.now()+'_'+r, date, createdAt:now, updatedAt:now, studentCode:code, nickname:String(col(row,'ชื่อเล่น')||'').trim(), phone:String(col(row,'เบอร์โทร')||'').trim(),
           enrollment: el ? {type:'imported', label:el, numbers:[]} : null,
-          studentStatus: sl ? {type: /ใหม่/.test(sl)?'new':(/ต่อ/.test(sl)?'renew':'imported'), label:sl} : null,
+          studentStatus: sl ? {type: /ใหม่/.test(sl)?'new':(/ต่อ/.test(sl)?'renew':(/ทดลอง/.test(sl)?'trial':(/walk/i.test(sl)?'walkin':'imported'))), label:sl} : null,
           items:[{category:'นำเข้าจากไฟล์', code:'', name:String(col(row,'รายการสินค้า')||'').trim()||'รายการนำเข้าจากไฟล์', qty:1, unitPrice:sub||total, lineTotal:sub||total, note:'', unit:'รายการ'}],
           subtotal:sub||total, discountType:'amount', discountValue:da, discountName:String(col(row,'ชื่อส่วนลด')||'').trim(), discountAmount:da, total,
           paymentMethod:String(col(row,'วิธีชำระเงิน')||'').trim(), receiverName:String(col(row,'ผู้รับเงิน')||'').trim(), reviewStatus:'pending', status:'ok' });
@@ -2098,6 +2124,8 @@ function backupNow(){
   toast('ดาวน์โหลดไฟล์สำรองแล้ว — เก็บไว้ในที่ปลอดภัย');
 }
 async function restoreBackup(file){
+  // an Excel file (e.g. downloaded from the Google Sheet) picked here goes to the Excel import instead
+  if(/\.xlsx?$/i.test(file.name||'')) return importExcel(file);
   let data;
   try{ data = JSON.parse(await file.text()); }catch(e){ return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของโปรแกรม','error'); }
   const list = Array.isArray(data) ? data : data && data.transactions;
@@ -2270,7 +2298,7 @@ function renderSettings(){
       <div class="kv" style="margin-bottom:14px"><dt>บิลในเครื่อง</dt><dd class="num">${transactions.filter(isVisible).length} บิล</dd>
         <dt>พื้นที่ที่ใช้</dt><dd class="num">${(used/1024).toFixed(0)} KB จากประมาณ 5 MB (${usedPct.toFixed(1)}%)</dd></div>
       <div class="row"><button class="btn btn-primary" id="btnBackup">⬇ ดาวน์โหลดไฟล์สำรอง (.json)</button>
-      <input type="file" id="restoreFile" accept=".json,application/json" hidden><button class="btn btn-ghost" id="btnRestore">⬆ กู้คืนจากไฟล์สำรอง</button></div>
+      <input type="file" id="restoreFile" accept=".json,application/json,.xlsx,.xls" hidden><button class="btn btn-ghost" id="btnRestore">⬆ กู้คืนจากไฟล์สำรอง</button></div>
       <div class="sub-sec">
         <h2 style="font-size:15px;margin-bottom:6px">รายงานละเอียด (Excel)</h2>
         <p class="help">ไฟล์ 4 ชีตแบบเดิม: กระทบยอดธนาคาร, รายละเอียดสินค้า, สรุปนับจำนวน และประวัติการขาย (ชีตนี้นำกลับเข้าโปรแกรมได้ด้วยปุ่ม "นำเข้า Excel" ในหน้ารายการขาย) · ใช้ช่วงเวลาเดียวกับที่เลือกไว้ในหน้ารายการขาย</p>
@@ -2379,6 +2407,8 @@ function loadLogo(file){
   img.src = url;
 }
 async function connectCloud(url){
+  url = String(url||'').replace(/\s+/g,'');   // a pasted URL often picks up spaces or line breaks
+  const box = $('#cloudUrl'); if(box) box.value = url;
   if(!url) return toast('กรุณาวาง Web App URL','error');
   if(!/^https:\/\//.test(url)) return toast('URL ต้องขึ้นต้นด้วย https://','error');
   cloudUrl = url; LS.set(K.cloud, url);
@@ -2466,7 +2496,7 @@ async function installApp(){
   installEvt = null; $('#installPill').style.display = 'none';
 }
 function pickRestoreFile(){
-  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json,.xlsx,.xls';
   inp.onchange = ()=>{ const f = inp.files[0]; if(f) restoreBackup(f); };
   inp.click();
 }
@@ -2481,7 +2511,7 @@ function showWelcome(){
     actions:[
       {label:'ข้ามไปก่อน', kind:'ghost', onClick:()=>{ LS.set(K.welcomed,'1'); closeModal(); }},
       {label:'เชื่อมต่อและดึงข้อมูลเก่า', kind:'primary', onClick:async ()=>{
-        const url = $('#wUrl').value.trim();
+        const url = $('#wUrl').value.replace(/\s+/g,'');
         if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){ toast('URL ต้องขึ้นต้นด้วย https://script.google.com/…','error'); return $('#wUrl').focus(); }
         closeModal();
         if(!(await requireManager('เชื่อมต่อข้อมูลกลาง'))) return showWelcome();
